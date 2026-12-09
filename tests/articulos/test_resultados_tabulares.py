@@ -1,6 +1,6 @@
 """Source-level and raw-data checks for table-comparison claims."""
 import unittest
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 from types import SimpleNamespace
 
 from ingesta import ingest_paper_folder
@@ -19,10 +19,11 @@ from resultados_tabulares import (
 from mediciones import NO, OPEN, YES
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/prueba_externa_20261209/02_Tsanas_2012_Energy"
+PAPER = DATA_ROOT / "prueba_externa_20261209/02_Tsanas_2012_Energy"
+CORTEZ = DATA_ROOT / "prueba_externa_20261209/01_Cortez_2009_Wine"
 
 
+@requiere_datos(PAPER)
 class ReportedTablesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -68,10 +69,11 @@ class ReportedTablesTests(unittest.TestCase):
                  "coefficient (-0.800).")
         self.assertIsNone(prose_matrix_result(claim, previous, self.matrix_results, self.source))
 
+    @requiere_datos(CORTEZ)
     def test_wine_metric_tolerances_match_method_and_table2(self):
         claim = "T = 0.25, 0.5 and 1.0) and Kappa (T = 0.5)."
         self.assertTrue(WINE_TOLERANCE_CLAIM.fullmatch(claim))
-        bundle = ingest_paper_folder(ROOT / "Data/prueba_externa_20261209/01_Cortez_2009_Wine")
+        bundle = ingest_paper_folder(CORTEZ)
         source = bundle.registry.register_citation(bundle.main_pdf.rel_path, "p.4 Empirical results")
         parts = wine_tolerance_setup_components(claim, bundle, source)
         self.assertEqual([part.verdict for part in parts], [YES])

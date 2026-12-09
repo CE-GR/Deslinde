@@ -1,6 +1,6 @@
 """Tests the source-to-Table-3 checks for Meigs et al."""
 from dataclasses import replace
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 import unittest
 
 from ingesta import ingest_paper_folder
@@ -10,8 +10,7 @@ from resultados_meigs import (discrimination_table_components,
                               meigs_discrimination_reported_p_is_table_checked)
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/AI_Robotix_Hackathon_Papers/01_Meigs_2008_Type_2_Diabetes"
+PAPER = DATA_ROOT / "AI_Robotix_Hackathon_Papers/01_Meigs_2008_Type_2_Diabetes"
 CLAIMS = (
     "The C statistic was 0.534 without the genotype score and 0.581 with the score (P = 0.01).",
     "In a model adjusted for sex and self-reported family history of diabetes, the C statistic was 0.595 without the genotype score and 0.615 with the score (P = 0.11).",
@@ -20,6 +19,7 @@ CLAIMS = (
 SEX_ODDS = "The sex-adjusted odds ratio for diabetes was 1.12 per risk allele (95% confidence interval, 1.07 to 1.17)."
 
 
+@requiere_datos(PAPER)
 class MeigsDiscriminationTableTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

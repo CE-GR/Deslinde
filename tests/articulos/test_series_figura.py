@@ -1,17 +1,17 @@
 """Checks the Figure 4 C2+C3 presence fallback and its evidence requirements."""
 import unittest
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 
 from ingesta import ingest_paper_folder
 from mediciones import OPEN, YES
 from series_figura import figure_components
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/prueba_externa_20261209/03_Abbott_2016_GW150914"
+PAPER = DATA_ROOT / "prueba_externa_20261209/03_Abbott_2016_GW150914"
 CLAIM = "The left panel of Fig. 4 shows the C2 þ C3 class results and background."
 
 
+@requiere_datos(PAPER)
 class FigureSeriesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

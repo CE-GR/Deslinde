@@ -1,6 +1,6 @@
 """Tests for the reported out-of-sample error tables in Tsanas et al."""
 import unittest
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
 from ingesta import ingest_paper_folder
@@ -8,8 +8,7 @@ from mediciones import NO, OPEN, YES
 from resultados_tsanas import mae_summary_components, rf_superiority_components
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/prueba_externa_20261209/02_Tsanas_2012_Energy"
+PAPER = DATA_ROOT / "prueba_externa_20261209/02_Tsanas_2012_Energy"
 MAE_CLAIM = ("Extensive simulations on 768 diverse residential buildings show that we can predict HL and CL "
              "with low mean absolute error deviations from the ground truth which is established using Ecotect "
              "(0.51 and 1.42, respectively).")
@@ -46,6 +45,7 @@ class FakePdf:
         return False
 
 
+@requiere_datos(PAPER)
 class TsanasErrorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

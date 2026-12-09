@@ -9,8 +9,8 @@ from unittest.mock import patch
 from agente_gemini import LocalTools, action_schema, run_claim_agent, run_agent_reviews
 from seleccion_agente import assess_claim, select_claims
 from rango_subgrupos import execute_range
-from test_agente_gemini import fixture, action
-from test_revision_jurado import new_paper
+from tests.fixtures import fixture, action
+from tests.fixtures import new_paper
 
 
 def binomial_fixture():
@@ -30,10 +30,10 @@ class EligibilityTests(unittest.TestCase):
     def test_short_method_sentences_are_preserved_for_agent_only(self):
         from ingesta import ingest_collection
         from pistas_evidencia import candidate_catalogue
-        from test_mvp import _make_pdf_text_bytes
+        from tests.fixtures import make_pdf_text_bytes
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)
-            (folder/'paper.pdf').write_bytes(_make_pdf_text_bytes('''Photonic receiver experiment
+            (folder/'paper.pdf').write_bytes(make_pdf_text_bytes('''Photonic receiver experiment
 Abstract
 The photonic receiver captured 8 of 10 pulses (exact binomial test, P = 0.167290).
 Methods

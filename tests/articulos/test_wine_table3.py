@@ -1,6 +1,6 @@
 """Regression checks for Cortez et al. Table 3 prose/table consistency."""
 import unittest
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
 from ingesta import ingest_paper_folder
@@ -8,8 +8,7 @@ from mediciones import NO, OPEN, YES
 from resultados_tabulares import wine_table3_components
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/prueba_externa_20261209/01_Cortez_2009_Wine"
+PAPER = DATA_ROOT / "prueba_externa_20261209/01_Cortez_2009_Wine"
 CLAIM = ("In general, the white data results are better: 60.3/63.3% for classes 6 and 4, "
          "67.8/72.6% for grades 7 and 5, and a surprising 85.5% for the class 8 "
          "(the exception are the 3 and 9 extremes with 0%, not shown in the table).")
@@ -55,6 +54,7 @@ class FakePdf:
         return False
 
 
+@requiere_datos(PAPER)
 class WineTable3Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

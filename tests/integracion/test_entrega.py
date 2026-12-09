@@ -1,6 +1,7 @@
 """Release boundaries: source pointers cannot become scientific evidence."""
 import json
 from pathlib import Path
+from tests.rutas import PROJECT_ROOT
 import subprocess
 import sys
 import tempfile
@@ -32,7 +33,7 @@ class ReleaseBoundaryTests(unittest.TestCase):
     def test_judging_command_rejects_tampered_weights_before_inference(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root/"ejecutar_jurado.py").write_bytes(Path(__file__).with_name("ejecutar_jurado.py").read_bytes())
+            (root/"ejecutar_jurado.py").write_bytes((PROJECT_ROOT/"ejecutar_jurado.py").read_bytes())
             (root/"modelo_jurado.sha256.json").write_text(json.dumps({"modelo_oraciones.json":"wrong"}))
             (root/"entrada").mkdir()
             run = subprocess.run([sys.executable, str(root/"ejecutar_jurado.py"),"--entrada",str(root/"entrada"),"--salida",str(root/"salida")], capture_output=True,text=True)

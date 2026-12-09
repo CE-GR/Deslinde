@@ -18,7 +18,25 @@ Verified requiere un componente aprobado con la operación ejecutada, el cálcul
 
 ## Reproducir las pruebas
 
-Instala además requirements-test.txt. La suite de desarrollo usa archivos de pruebas del espacio original en ../Data, incluyendo la colección oficial con los suplementos citados y los artículos externos. En ese espacio se ejecuta con `.venv/bin/python -m unittest discover -s . -v`. Para probar las guardas sintéticas en un directorio independiente usa `.venv/bin/python -m unittest test_contrato_verified.VerificationContractTests`.
+Desde la raíz del repositorio, con el entorno anterior preparado, ejecuta la suite completa con:
+
+```bash
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python -m unittest discover -s tests -t . -v
+```
+
+Las pruebas se distribuyen por lo que comprueban.
+
+| Carpeta | Contenido |
+|---|---|
+| `tests/verificacion/` | Cálculos, validación de evidencia y reglas para emitir un veredicto. |
+| `tests/articulos/` | Resultados sobre los archivos originales de artículos concretos. |
+| `tests/modelos/` | Clasificador, recuperación, lectores y agentes. |
+| `tests/integracion/` | Recorrido del jurado, expedientes, diagnósticos y entrega. |
+
+Para ejecutar solo un grupo, cambia `-s tests` por `-s tests/modelos`, por ejemplo. Para revisar únicamente el contrato sintético de `Verified`, usa `.venv/bin/python -m unittest tests.verificacion.test_contrato_verified.VerificationContractTests -v`.
+
+La suite busca los artículos en `../Data/`. Si tienes las colecciones completas en otra ruta, define `DESLINDE_TEST_DATA` con la carpeta que contiene `AI_Robotix_Hackathon_Papers/`, `prueba_externa_20261209/` y `reserva_fisher_20261209/`. Al ejecutar un clon independiente, unittest indica las pruebas omitidas por falta de artículos, modelos opcionales o lanzadores locales. Si configuras explícitamente la ruta de datos, la falta de una colección requerida se informa como error.
 
 El manifiesto SHA256SUMS permite comprobar los archivos con `sha256sum -c SHA256SUMS`. Los créditos de modelos y datos están en MODELOS_Y_FUENTES.md.
 

@@ -11,7 +11,7 @@ import numpy as np
 from lector_adaptado import AdaptedRetriever, approved_default, load_weights
 from pistas_evidencia import add_evidence_leads
 from recuperador_evidencia import features, reading_features
-import test_recuperador as retrieval_tests
+from tests.fixtures import retrieval_bundle
 from verificador import ClaimAudit
 
 
@@ -46,7 +46,7 @@ class ReaderTrainingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             np.savez(Path(d)/'lector_qasper.npz',weights=np.array([0,1,0,0,0]),feature_schema=np.array('qasper_reading_v1'))
             reader=AdaptedRetriever(d,SimpleNamespace(encode=lambda pairs: np.arange(len(pairs),dtype=float)))
-            b=retrieval_tests.RetrievalTests().bundle()
+            b=retrieval_bundle()
             c=ClaimAudit(1,'A result needing independent measurements.','[trial | paper.pdf p.1]','No se puede evaluar','Missing raw data',['[trial | paper.pdf p.1]'])
             before=asdict(c);rev=SimpleNamespace(paper_id='trial',claims=[c])
             meta=add_evidence_leads([b],[rev],'qasper',retriever=reader)
