@@ -1,0 +1,3 @@
+# Optional offline evidence retrieval. Install after requirements.txt.
+onnxruntime==1.32.0
+tokenizers==0.23.3

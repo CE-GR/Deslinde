@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deslinde Final · Dossiers de Revisión Científica</title>
+<style>
+:root{
+  --bg:#f4f4ee;--paper:#fffef9;--ink:#162b28;--muted:#52665e;--line:#cbd4c8;
+  --green:#145a46;--mint:#d5edd0;--teal:#dcecf2;--teal-ink:#164859;
+  --coral:#fae0dc;--coral-ink:#872318;--gold:#f4e5be;--gold-ink:#61470b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.52 system-ui,-apple-system,sans-serif}
+main,header>div{max-width:1360px;margin:auto;padding:0 clamp(16px,3vw,40px)}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+header>div{display:flex;align-items:center;justify-content:space-between;min-height:56px;flex-wrap:wrap;gap:10px}
+.brand{font:700 22px Georgia,serif}
+.brand b{color:var(--green)}
+.brand small{font:500 12px system-ui,sans-serif;color:var(--muted);margin-left:8px;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.telemetry{font-size:13px;color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(24px,2.8vw,34px);line-height:1.15;margin:18px 0 6px}
+h2{font-size:21px;margin-bottom:8px;color:var(--green)}
+h3{font-size:15px;font-weight:650;margin:12px 0 6px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 16px}
+.tab{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:7px 12px;font-size:13.5px;cursor:pointer;font-weight:600}
+.tab:hover{background:#eef3ea}
+.tab[aria-selected="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,2.5vw,32px);margin-bottom:32px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0 18px}
+.kpi-card{border:1px solid var(--line);border-radius:7px;padding:10px 13px;background:#fafaf5}
+.kpi-card b{display:block;font-size:22px;color:var(--green)}
+.kpi-card small{color:var(--muted);font-size:12.5px}
+.badge{display:inline-block;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:650}
+.v-sup{background:var(--mint);color:#0f4534}
+.v-part{background:var(--teal);color:var(--teal-ink)}
+.v-not{background:var(--coral);color:var(--coral-ink)}
+.v-na{background:var(--gold);color:var(--gold-ink)}
+.sec-block{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.summary-box{background:#f5f9f3;border-left:4px solid var(--green);padding:12px 15px;border-radius:5px;margin-top:8px}
+.claim-card{border:1px solid var(--line);border-radius:7px;padding:12px 15px;margin-top:10px;background:#fcfcf8}
+.claim-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.split-note{font-size:12.5px;color:var(--muted);margin:4px 0}
+.cites{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.cite-pill{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;background:#e8efe9;color:#194a3b;padding:2px 7px;border-radius:4px}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:8px}
+.box{border:1px solid var(--line);border-radius:7px;padding:12px 14px;background:#fcfcf8}
+.box.ok{border-left:4px solid var(--green)}
+.box.fail{border-left:4px solid #b53425;background:#fdf6f4}
+.box.na{border-left:4px solid #c58f14;background:#fdfaf1}
+ul{margin:6px 0 0;padding-left:19px}
+li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eaefe7;font-weight:650}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <span class="brand"><b>◧</b> Deslinde Final <small>Revisión Offline Reproducible</small></span>
+    <span class="telemetry" id="telemetry"></span>
+  </div>
+</header>
+<main>
+  <h1 id="main-title"></h1>
+  <p id="subtitle" class="telemetry"></p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <section class="panel" id="view"></section>
+</main>
+<script id="dataset" type="application/json">__DATOS__</script>
+<script>
+const data = JSON.parse(document.querySelector('#dataset').textContent);
+const syn = data.synthesis, reviews = data.reviews, meta = syn.collection_meta || {};
+const $ = id => document.getElementById(id);
+const el = (tag, txt, cls) => {
+  const n = document.createElement(tag);
+  if (txt !== undefined && txt !== null) n.textContent = txt;
+  if (cls) n.className = cls;
+  return n;
+};
+
+$('main-title').textContent = `Revisión Científica: ${meta.collection_name || 'Colección'}`;
+$('subtitle').textContent = `${reviews.length} dosieres · Referencias cotejadas con archivos locales · Sin búsqueda web`;
+const apiCostLabel = meta.agent_review?.requests_attempted && meta.agent_review.provider !== 'local llama.cpp' ? `estimado $${(meta.api_cost_estimate_usd || 0).toFixed(6)} USD; factura desconocida` : '$0.00 USD';
+$('telemetry').textContent = `Tiempo: ${(meta.elapsed_seconds || 0).toFixed(2)} s · Coste API: ${apiCostLabel} · Modo: ${meta.mode || 'cpu-classifier'}`;
+
+function verdictClass(v) {
+  if (v === 'Verificado') return 'v-sup';
+  if (v === 'Contradicho') return 'v-not';
+  return 'v-na';
+}
+
+function verdictLabel(v) {
+  return ({'Verificado': 'Verified', 'Contradicho': 'Contradicted', 'No se puede evaluar': 'Cannot be assessed'})[v] || v;
+}
+
+function renderCitations(cites) {
+  const wrap = el('div', null, 'cites');
+  (cites || []).forEach(c => wrap.append(el('span', c, 'cite-pill')));
+  return wrap;
+}
+
+let activeTab = 'collection';
+
+function renderTabs() {
+  const bar = $('tabs');
+  bar.replaceChildren();
+  const btnAll = el('button', 'Resumen de la Colección', 'tab');
+  btnAll.setAttribute('aria-selected', String(activeTab === 'collection'));
+  btnAll.onclick = () => { activeTab = 'collection'; render(); };
+  bar.append(btnAll);
+
+  reviews.forEach((r, idx) => {
+    const shortName = r.paper_id.replace(/^\d+_/, '').split('_').slice(0, 2).join(' ');
+    const b = el('button', `${String(idx + 1).padStart(2, '0')} · ${shortName}`, 'tab');
+    b.setAttribute('aria-selected', String(activeTab === r.paper_id));
+    b.onclick = () => { activeTab = r.paper_id; render(); };
+    bar.append(b);
+  });
+}
+
+function renderCollectionView(view) {
+  view.append(el('h2', 'Síntesis Transversal de la Colección'));
+  const kpis = el('div', null, 'kpis');
+  const vt = syn.verdict_totals || {};
+  [
+    [reviews.length, 'Dosieres generados'],
+    [vt['Verificado'] || 0, 'Verified'],
+    [vt['Contradicho'] || 0, 'Contradicted'],
+    [vt['No se puede evaluar'] || 0, 'Cannot be assessed'],
+  ].forEach(([num, lbl]) => {
+    const c = el('div', null, 'kpi-card');
+    c.append(el('b', String(num)), el('small', lbl));
+    kpis.append(c);
+  });
+  view.append(kpis);
+  if (meta.classifier_activity) {
+    const activity=el('div',null,'sec-block');
+    activity.append(el('h2','Modelos ejecutados en esta corrida'));
+    const list=el('ul');
+    const classifier=meta.classifier_activity;
+    list.append(el('li',`${classifier.model} · ${classifier.inference_calls} inferencias · CPU local.`));
+    const neural=(meta.evidence_retrieval || {}).neural_inference || {};
+    Object.values(neural).forEach(m => list.append(el('li',`${m.model} · ${m.sequences_scored} secuencias, ${m.onnx_batches} lotes y ${m.input_tokens} tokens locales · ${m.used ? 'ejecutado' : 'cargado sin inferencias'}.`)));
+    if (!Object.keys(neural).length) list.append(el('li','No se ejecutó un modelo neuronal de recuperación.'));
+    const agent = meta.agent_review;
+    list.append(el('li',agent ? `${agent.model_requested} · ${agent.requests_attempted} llamadas · ${JSON.stringify(agent.tokens)} tokens · ${agent.provider} · ${meta.agent_status}` : `Agente: ${meta.agent_status || 'disabled'}. Qwen: no solicitado.`));
+    if (agent?.selection) {
+      const s=agent.selection;
+      activity.append(el('p',`Selección previa: ${s.claims_considered} pendientes examinados, ${s.claims_eligible} compatibles, ${s.claims_skipped_incompatible} omitidos por límites de las herramientas actuales. Esta selección no cambia los veredictos.`));
+      const detail=el('details');
+      detail.append(el('summary','Ver motivos antes de llamar al modelo'));
+      s.entries.forEach(item => {
+        detail.append(el('p',`${item.claim_id} · ${item.selected ? 'seleccionado' : item.eligible ? 'diferido por límite' : 'sin operación compatible pendiente'}`));
+        Object.entries(item.checks).forEach(([name,check]) => {
+          detail.append(el('p',`${name}: ${check.reason}${check.missing?.length ? ' Requisitos no localizados: '+check.missing.join(', ') : ''}`));
+          detail.append(renderCitations(check.citations || check.candidate_citations || []));
+        });
+      });
+      activity.append(detail);
+      const link=el('a','Registro completo de selección');link.href='seleccion_agente.json';activity.append(link);
+    }
+    activity.append(list,el('p','Los tokens de API se contabilizan aparte. La recuperación propone pistas; los verificadores deterministas deciden los veredictos.'));
+    view.append(activity);
+  }
+  const allClaims = reviews.flatMap(r => r.claims);
+  const partial = allClaims.filter(c => c.verdict === 'No se puede evaluar' && (c.components || []).some(p => p.verdict === 'Verificado'));
+  const supportedParts = allClaims.flatMap(c => c.components || []).filter(p => p.verdict === 'Verificado');
+  const documentary = supportedParts.filter(p => p.evidence_level === 'table_agreement').length;
+  view.append(el('p', `${partial.length} pasajes pendientes tienen componentes comprobados. Entre los componentes comprobados, ${documentary} son concordancias con tablas resumen; no representan análisis originales reejecutados.`));
+
+  const tbl = el('table');
+  const thead = tbl.createTHead().insertRow();
+  ['Paper ID', 'Título', 'Afirmaciones', 'Problemas doc.', 'Info. faltante', 'Recomendación'].forEach(h => thead.append(el('th', h)));
+  const tbody = tbl.createTBody();
+  reviews.forEach(r => {
+    const tr = tbody.insertRow();
+    tr.style.cursor = 'pointer';
+    tr.onclick = () => { activeTab = r.paper_id; render(); };
+    tr.append(
+      el('td', r.paper_id),
+      el('td', r.title),
+      el('td', String(r.claims.length)),
+      el('td', String(r.documented_problems.length)),
+      el('td', String(r.missing_information.length)),
+      el('td', `${r.recommendation} (${r.confidence})`)
+    );
+  });
+  view.append(tbl);
+  const axes = syn.diagnostic_axes;
+  if (axes) {
+    const cross = el('table');
+    const head = cross.createTHead().insertRow();
+    ['Avance comprobado','Bloqueo principal restante','Reclamos'].forEach(h => head.append(el('th',h)));
+    const body = cross.createTBody();
+    Object.entries(axes.primary_cross_table).forEach(([progress, blockers]) => {
+      Object.entries(blockers).forEach(([blocker,count]) => {
+        body.insertRow().append(el('td',axes.progress_labels[progress]),el('td',axes.blocker_labels[blocker]),el('td',String(count)));
+      });
+    });
+    view.append(el('h2','Avance y bloqueo son dos dimensiones'),cross,el('p','Cada reclamo aparece una vez en esta tabla. Puede tener varios bloqueos en su ficha. El orden de presentación no es una conclusión experta sobre la causa.'));
+  }
+
+  [
+    ['Hallazgos en conflicto entre artículos', syn.conflicting_findings],
+    ['Estudios que comparten datos, cohortes o biomarcadores', syn.shared_data],
+    ['Evidencia adicional requerida', syn.further_evidence],
+  ].forEach(([heading, items]) => {
+    const sec = el('div', null, 'sec-block');
+    sec.append(el('h2', heading));
+    const ul = el('ul');
+    (items || []).forEach(txt => ul.append(el('li', txt.replace(/\*\*/g, ''))));
+    sec.append(ul);
+    view.append(sec);
+  });
+}
+
+function renderDossierView(view, r) {
+  const wordCount = r.summary_150w.trim().split(/\s+/).length;
+  view.append(el('h2', r.title));
+  view.append(el('p', `ID: ${r.paper_id}${r.doi ? ' · DOI: ' + r.doi : ''} · Recomendación: ${r.recommendation} (${r.confidence})`, 'telemetry'));
+  const timing = (r.metrics_snapshot || {}).run_telemetry;
+  if (timing) view.append(el('p', `${timing.seconds.toFixed(3)} s de fases propias · Tokens entrada/salida/razonamiento: ${timing.tokens.prompt}/${timing.tokens.output}/${timing.tokens.thinking} · API estimada USD ${timing.estimated_standard_cost_usd.toFixed(6)} · Excluye preparación compartida y escritura.`, 'telemetry'));
+
+  const s1 = el('div', null, 'sec-block');
+  s1.append(el('h3', `1. Resumen (${wordCount} / 150 palabras máx.)`));
+  s1.append(el('div', r.summary_150w, 'summary-box'));
+  view.append(s1);
+
+  const s2 = el('div', null, 'sec-block');
+  s2.append(el('h3', '2 y 3. Afirmaciones Principales y Verificación de Evidencia'));
+  const filter = el('select');
+  filter.setAttribute('aria-label', 'Filtrar afirmaciones por respaldo');
+  for (const [value, text] of [['all','Todas las afirmaciones'], ['verified','Verificadas por completo'], ['partial','Pendientes con componentes comprobados'], ['open','Pendientes sin componentes comprobados']]) {
+    const option = el('option', text); option.value = value; filter.append(option);
+  }
+  s2.append(filter);
+  const cards = [];
+  r.claims.forEach(cl => {
+    const card = el('div', null, 'claim-card');
+    const head = el('div', null, 'claim-head');
+    head.append(el('strong', `Afirmación ${cl.number}`), el('span', verdictLabel(cl.verdict), 'badge ' + verdictClass(cl.verdict)));
+    card.append(head);
+    const pClaim = el('p', `“${cl.claim_text}”`);
+    pClaim.style.fontFamily = 'Georgia,serif';
+    card.append(pClaim);
+    if (cl.comparative_clause) {
+      card.append(el('p', `Núcleo medible: «${cl.measurable_core}» · Cláusula comparativa separada: «${cl.comparative_clause}»`, 'split-note'));
+    }
+    card.append(el('p', cl.rationale));
+    const complete = (cl.components || []).filter(p => p.verdict === 'Verificado').length;
+    if (cl.verdict === 'No se puede evaluar' && complete) card.append(el('p', `${complete} de ${cl.components.length} componentes comprobados; el pasaje completo sigue pendiente.`, 'split-note'));
+    for (const part of cl.components || []) {
+      card.append(el('strong', part.measurement + ' · ' + verdictLabel(part.verdict)), el('p', part.calculation), renderCitations(part.citations));
+      if (part.verdict === 'Verificado' && part.evidence_level) {
+        const labels = {table_agreement:'Alcance: coincide con un resultado ya publicado; no reproduce su cálculo.', derived_from_results:'Alcance: recálculo sobre resultados publicados; no reestima el modelo original.', calculation:'Alcance: cálculo o condición comprobada según el detalle anterior.'};
+        card.append(el('small', labels[part.evidence_level] || part.evidence_level));
+      }
+    }
+    card.append(renderCitations(cl.evidence_citations));
+    if (cl.diagnosis) {
+      const d = cl.diagnosis;
+      card.append(el('p', `${d.progress_label} · ${d.primary_blocker_label}`, 'split-note'));
+      const detail = el('details');
+      detail.append(el('summary','Trazabilidad del bloqueo: contrato, tablas y operadores'));
+      d.blockers.forEach(item => {const p=el('p',`${item.code}: ${item.detail}`);p.append(renderCitations(item.citations));detail.append(p);});
+      d.schema_candidates.forEach(item => {const p=el('p',`Navegación por encabezados; no evidencia: ${item.file}, columnas ${item.matching_columns.join(', ')}.`);p.append(renderCitations([item.citation]));detail.append(p);});
+      (cl.execution_trace?.operators || []).forEach(step => detail.append(el('p',`${step.operator}: ${step.status} (${step.component_count} componentes)`)));
+      detail.append(el('p','Una correspondencia fallida no demuestra que el dato o método esté ausente del artículo o de Internet.'));
+      card.append(detail);
+    }
+    if (cl.agent_audit && cl.agent_audit.model) {
+      const a = cl.agent_audit;
+      const detail = el('details', null, 'split-note');
+      detail.append(el('summary', `Exploración ${a.model || a.provider || 'agente'} · ${a.steps} pasos · ${a.status}`));
+      detail.append(el('p', 'Diagnóstico propuesto por el modelo; no equivale a una verificación científica.'));
+      if (a.final) detail.append(el('p', a.final.diagnosis));
+      const link = el('a', 'Ver acciones, fuentes y resultados del ejecutor');
+      link.href = a.trace_file; detail.append(link); card.append(detail);
+    }
+    for (const analysis of cl.statistical_reanalyses || []) {
+      const details = el('details', null, 'split-note');
+      details.append(el('summary', analysis.title));
+      details.append(el('p', 'Reanálisis condicionado. No cambia el veredicto ni cuenta como una afirmación verificada.'));
+      if (analysis.status === 'unavailable') {
+        details.append(el('p', analysis.reason));
+      } else {
+        details.append(el('p', analysis.null_hypothesis), el('p', analysis.statistic));
+        const table = el('table');
+        const header = el('tr');
+        for (const label of ['Vía', 'Tumores con un solo gen alterado', 'P exacto', 'P ajustado Holm', 'P Holm al omitir cada tumor']) header.append(el('th', label));
+        table.append(header);
+        for (const result of analysis.pathways) {
+          const tr = el('tr');
+          const sensitivity = analysis.leave_one_out.map(x => x.pathways[result.pathway].p_holm);
+          const range = sensitivity.length ? `${Math.min(...sensitivity).toPrecision(5)}–${Math.max(...sensitivity).toPrecision(5)}` : 'No disponible';
+          for (const value of [result.pathway, `${result.exactly_one}/${result.n}`, result.p_value.toPrecision(6), result.p_holm.toPrecision(6), range]) tr.append(el('td', value));
+          table.append(tr);
+        }
+        details.append(table);
+        details.append(el('p', `Contraste global (suma de T): P = ${analysis.global_test.p_value.toPrecision(6)}. Un resultado global no demuestra significación en cada vía.`));
+        details.append(el('p', analysis.multiplicity), el('p', analysis.limitations));
+        details.append(el('p', analysis.method));
+      }
+      details.append(renderCitations(analysis.citations || []));
+      card.append(details);
+    }
+    if ((cl.evidence_leads || []).length) {
+      const leads = el('details');
+      leads.append(el('summary', 'Fuentes sugeridas para continuar la revisión'));
+      leads.append(el('p', 'Son pistas de búsqueda sin verificar. No se cuentan como evidencia que respalde la afirmación.', 'split-note'));
+      for (const lead of cl.evidence_leads) {
+        leads.append(el('strong', lead.source_kind), el('p', lead.excerpt), renderCitations([lead.citation]));
+      }
+      card.append(leads);
+    }
+    s2.append(card);
+    cards.push({card, cl, complete});
+  });
+  filter.onchange = () => cards.forEach(({card,cl,complete}) => {
+    card.hidden = !(filter.value === 'all' || (filter.value === 'verified' && cl.verdict === 'Verificado') ||
+      (filter.value === 'partial' && cl.verdict === 'No se puede evaluar' && complete > 0) ||
+      (filter.value === 'open' && cl.verdict === 'No se puede evaluar' && complete === 0));
+  });
+  view.append(s2);
+
+  const selection = r.metrics_snapshot?.claim_selection || {};
+  if (selection.screening_trace?.length) {
+    const details = el('details', null, 'sec-block');
+    details.append(el('summary', 'Revisar selección y pasajes descartados'));
+    details.append(el('p', selection.screening_note));
+    const filter = el('select');
+    filter.setAttribute('aria-label', 'Filtrar decisiones de selección');
+    [['descartado', 'Descartados'], ['pagina_omitida', 'Páginas omitidas'], ['auditado', 'Auditados'], ['duplicado', 'Duplicados'], ['', 'Todos']].forEach(([value, label]) => {
+      const option = el('option', label); option.value = value; filter.append(option);
+    });
+    const items = el('div');
+    function showScreening() {
+      items.replaceChildren();
+      const rows = selection.screening_trace.filter(row => !filter.value || row.decision === filter.value);
+      items.append(el('p', `${rows.length} registros. La probabilidad del clasificador no mide respaldo científico.`));
+      rows.forEach(row => {
+        const entry = el('div', null, 'claim-card');
+        entry.append(el('strong', `Página ${row.page} · ${row.decision}${row.claim_number ? ' · Afirmación ' + row.claim_number : ''}`));
+        entry.append(el('p', row.reason));
+        if (row.text) entry.append(el('p', row.text));
+        if (row.role) entry.append(el('small', `Clase: ${row.role} · Probabilidad de hallazgo: ${row.finding_prob.toFixed(3)}`));
+        entry.append(renderCitations([row.source_citation])); items.append(entry);
+      });
+    }
+    filter.onchange = showScreening;
+    details.ontoggle = () => { if (details.open) showScreening(); };
+    details.append(filter, items); view.append(details);
+  }
+
+  const s4 = el('div', null, 'sec-block');
+  s4.append(el('h3', '4. Revisión de Datos y Código'));
+  const cols4 = el('div', null, 'two-col');
+  [
+    ['Verificado', 'verified', 'ok'],
+    ['Fallos / discrepancias', 'failed', 'fail'],
+    ['No ejecutable', 'not_run', 'na'],
+  ].forEach(([title, cat, cls]) => {
+    const box = el('div', null, 'box ' + cls);
+    box.append(el('strong', title));
+    const subset = r.data_checks.filter(c => c.category === cat);
+    const ul = el('ul');
+    if (!subset.length) ul.append(el('li', 'Sin elementos en esta categoría.'));
+    subset.forEach(c => {
+      const li = el('li', c.summary);
+      li.append(renderCitations(c.citations));
+      ul.append(li);
+    });
+    box.append(ul);
+    cols4.append(box);
+  });
+  s4.append(cols4);
+  view.append(s4);
+
+  const s5 = el('div', null, 'sec-block');
+  s5.append(el('h3', '5. Brechas de Reporte'));
+  const cols5 = el('div', null, 'two-col');
+  const bProb = el('div', null, 'box fail');
+  bProb.append(el('strong', '5.1 Problemas Documentados'));
+  const ulP = el('ul');
+  if (!r.documented_problems.length) ulP.append(el('li', 'Sin problemas documentados.'));
+  r.documented_problems.forEach(([txt, cs]) => {
+    const li = el('li', txt); li.append(renderCitations(cs)); ulP.append(li);
+  });
+  bProb.append(ulP);
+
+  const bMiss = el('div', null, 'box na');
+  bMiss.append(el('strong', '5.2 Información Faltante'));
+  const ulM = el('ul');
+  if (!r.missing_information.length) ulM.append(el('li', 'Sin omisiones adicionales.'));
+  r.missing_information.forEach(([txt, cs]) => {
+    const li = el('li', txt); li.append(renderCitations(cs)); ulM.append(li);
+  });
+  bMiss.append(ulM);
+  cols5.append(bProb, bMiss);
+  s5.append(cols5);
+  const editorial = (r.metrics_snapshot || {}).editorial_integrity || [];
+  if (editorial.length) {
+    s5.append(el('h4', 'Integridad editorial local: no verifica el hallazgo científico'));
+    editorial.forEach(item => { const p = el('p', `${item.status}: ${item.detail}`); p.append(renderCitations(item.citations)); s5.append(p); });
+  }
+  const resources = (r.metrics_snapshot || {}).cited_resources || [];
+  const resourcePanel = el('details');
+  resourcePanel.append(el('summary', `Recursos citados por el artículo (${resources.length}); sin recuperar ni usar como evidencia`));
+  resources.forEach(item => { const p = el('p', `${item.literal_pointer} · ${item.status}`); p.append(renderCitations(item.locations.map(loc => loc.citation))); resourcePanel.append(p); });
+  s5.append(resourcePanel);
+  view.append(s5);
+
+  const s6 = el('div', null, 'sec-block');
+  s6.append(el('h3', '6. Preguntas para los Autores'));
+  const ulQ = el('ul');
+  r.author_questions.forEach(q => ulQ.append(el('li', q)));
+  s6.append(ulQ);
+  view.append(s6);
+
+  const s7 = el('div', null, 'sec-block');
+  s7.append(el('h3', '7. Recomendación'));
+  s7.append(el('div', `Decisión: ${r.recommendation} · Confianza: ${r.confidence} — ${r.recommendation_rationale}`, 'summary-box'));
+  view.append(s7);
+}
+
+function render() {
+  renderTabs();
+  const view = $('view');
+  view.replaceChildren();
+  if (activeTab === 'collection') renderCollectionView(view);
+  else {
+    const rev = reviews.find(r => r.paper_id === activeTab);
+    if (rev) renderDossierView(view, rev);
+  }
+}
+render();
+</script>
+</body>
+</html>

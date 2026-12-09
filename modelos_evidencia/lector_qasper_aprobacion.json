@@ -1,0 +1,10 @@
+{
+  "eligible_as_default": false,
+  "reason": "Validation selected the existing crossencoder; reserved-test MRR improvement CI includes zero. Current default retained.",
+  "artifact_hashes": {
+    "lector_qasper.npz": "7a535c5b5dd09626de741e01ac577e09309876201fce9384fbf870a8bdf85d0b",
+    "crossencoder/model.onnx": "c80a8b34256ea453093d612e3ac48d3d965a0c0a48c7906709af8b8e28461bf9",
+    "crossencoder/tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+  },
+  "benchmark_sha256": "72de5007864ddc654211cabb38606be7b0a131aadc026ae10c9ad28f8615fa58"
+}
