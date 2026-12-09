@@ -1,0 +1,3 @@
+# Additional dependency for the Parquet corpus-deduplication regression test.
+# Install after requirements.txt; neural retrieval models remain optional.
+pyarrow>=15
