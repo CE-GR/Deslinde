@@ -3,9 +3,9 @@ import unittest
 from types import SimpleNamespace
 import pandas as pd
 
-from ingesta import TableArtifact, EvidenceRegistry
-from mediciones import diagnostic_sources,YES,NO,OPEN
-from rango_subgrupos import prepare_range,proposal_options,execute_range
+from motor.ingesta import TableArtifact, EvidenceRegistry
+from motor.verificacion.mediciones import diagnostic_sources,YES,NO,OPEN
+from motor.verificacion.rango_subgrupos import prepare_range,proposal_options,execute_range
 
 
 class NamedGroupRangeTests(unittest.TestCase):

@@ -3,11 +3,11 @@ import unittest
 from tests.rutas import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
-from ingesta import ingest_paper_folder
-from clasificador import ScientificSentenceClassifier
-from mediciones import NO, OPEN, YES
-from resultados_tabulares import wine_svm_superiority_components
-from verificador import build_paper_claims
+from motor.ingesta import ingest_paper_folder
+from motor.ia.clasificador import ScientificSentenceClassifier
+from motor.verificacion.mediciones import NO, OPEN, YES
+from motor.verificacion.resultados_tabulares import wine_svm_superiority_components
+from motor.verificador import build_paper_claims
 
 
 PAPER = DATA_ROOT / "prueba_externa_20261209/01_Cortez_2009_Wine"
@@ -50,7 +50,7 @@ class WineTable2Tests(unittest.TestCase):
         cls.source = cls.bundle.registry.register_citation(cls.bundle.main_pdf.rel_path, "p.1 Abstract")
 
     def evaluate(self, text=TABLE):
-        with patch("resultados_tabulares.pdfplumber.open", return_value=FakePdf(FakePage(text))):
+        with patch("motor.verificacion.resultados_tabulares.pdfplumber.open", return_value=FakePdf(FakePage(text))):
             return wine_svm_superiority_components(CLAIM, self.bundle, self.source)
 
     def test_abstract_summary_matches_all_predictive_rows(self):

@@ -3,9 +3,9 @@ from dataclasses import replace
 from tests.rutas import DATA_ROOT, requiere_datos
 import unittest
 
-from ingesta import ingest_paper_folder
-from mediciones import NO, OPEN, YES
-from resultados_meigs import (discrimination_table_components,
+from motor.ingesta import ingest_paper_folder
+from motor.verificacion.mediciones import NO, OPEN, YES
+from motor.verificacion.resultados_meigs import (discrimination_table_components,
                               meigs_sex_odds_table_components,
                               meigs_discrimination_reported_p_is_table_checked)
 

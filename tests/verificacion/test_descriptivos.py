@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from descriptivos import HEADING, audit_caption, captions, paired_model_components
-from ingesta import EvidenceRegistry, TableArtifact
+from motor.verificacion.descriptivos import HEADING, audit_caption, captions, paired_model_components
+from motor.ingesta import EvidenceRegistry, TableArtifact
 
 
 class DescriptiveTests(unittest.TestCase):

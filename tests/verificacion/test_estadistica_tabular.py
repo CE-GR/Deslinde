@@ -6,10 +6,10 @@ import unittest
 import openpyxl
 import pandas as pd
 
-from estadistica_tabular import matrices, paired_counts, reproduce_matrix
-from ingesta import EvidenceRegistry, TableArtifact, load_csv_artifact, load_xlsx_artifacts
-from mediciones import YES, NO, OPEN
-from resumenes_grupo import compare_row
+from motor.verificacion.estadistica_tabular import matrices, paired_counts, reproduce_matrix
+from motor.ingesta import EvidenceRegistry, TableArtifact, load_csv_artifact, load_xlsx_artifacts
+from motor.verificacion.mediciones import YES, NO, OPEN
+from motor.verificacion.resumenes_grupo import compare_row
 
 
 class TabularReproductionTests(unittest.TestCase):
@@ -107,8 +107,8 @@ class TabularReproductionTests(unittest.TestCase):
 
     def test_hdf_duration_is_only_a_file_check(self):
         import h5py
-        from senales_hdf import inspect_signals
-        from verificador import DataCheckItem
+        from motor.verificacion.senales_hdf import inspect_signals
+        from motor.verificador import DataCheckItem
         file=self.path/"run.h5"
         with h5py.File(file,"w") as f:
             sig=f.create_dataset("sensor/series",data=[0.0,1.0,-1.0,0.0])
@@ -130,7 +130,7 @@ class TabularReproductionTests(unittest.TestCase):
         from PIL import Image, ImageDraw, ImageFont
         from reportlab.pdfgen import canvas
         from reportlab.lib.utils import ImageReader
-        from ingesta import read_pdf_artifact
+        from motor.ingesta import read_pdf_artifact
         if not all(shutil.which(cmd) for cmd in ("pdftoppm", "tesseract", "pdftotext")):
             self.skipTest("OCR requiere Poppler y Tesseract")
         page = Image.new("RGB", (1200,300), "white")

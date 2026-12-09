@@ -5,10 +5,10 @@ from unittest.mock import Mock
 
 import pandas as pd
 
-from clasificador import ScientificSentenceClassifier
-from estructura_datos import audit_structure_claim, parse_structure_claim
-from ingesta import EvidenceRegistry, PageRecord, PaperBundle, PdfArtifact, TableArtifact
-from verificador import build_paper_claims
+from motor.ia.clasificador import ScientificSentenceClassifier
+from motor.verificacion.estructura_datos import audit_structure_claim, parse_structure_claim
+from motor.ingesta import EvidenceRegistry, PageRecord, PaperBundle, PdfArtifact, TableArtifact
+from motor.verificador import build_paper_claims
 
 
 class DatasetStructureTests(unittest.TestCase):

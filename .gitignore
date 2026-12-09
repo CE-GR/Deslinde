@@ -5,3 +5,6 @@ __pycache__/
 Data/
 resultados/
 output/
+
+# Pesos y runtime opcionales instalados en cada equipo.
+/modelos/qwen

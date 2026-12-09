@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from genomica import CELL_NAMES, gene_sets, gene_components, correlation_components, recognizes_gene_claim, cited_figure_context
-from ingesta import TableArtifact, EvidenceRegistry, column_group_labels, read_pdf_artifact
-from mediciones import YES, NO, OPEN
-from pacientes import patient_components, km_from_table
+from motor.verificacion.genomica import CELL_NAMES, gene_sets, gene_components, correlation_components, recognizes_gene_claim, cited_figure_context
+from motor.ingesta import TableArtifact, EvidenceRegistry, column_group_labels, read_pdf_artifact
+from motor.verificacion.mediciones import YES, NO, OPEN
+from motor.verificacion.pacientes import patient_components, km_from_table
 
 
 class GenomicEvidenceTests(unittest.TestCase):

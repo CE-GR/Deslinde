@@ -3,9 +3,9 @@ import unittest
 from tests.rutas import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
-from ingesta import ingest_paper_folder
-from mediciones import NO, OPEN, YES
-from resultados_tabulares import wine_table3_components
+from motor.ingesta import ingest_paper_folder
+from motor.verificacion.mediciones import NO, OPEN, YES
+from motor.verificacion.resultados_tabulares import wine_table3_components
 
 
 PAPER = DATA_ROOT / "prueba_externa_20261209/01_Cortez_2009_Wine"
@@ -62,7 +62,7 @@ class WineTable3Tests(unittest.TestCase):
         cls.source = cls.bundle.registry.register_citation(cls.bundle.main_pdf.rel_path, "p.5 Table 3")
 
     def evaluate(self, page):
-        with patch("resultados_tabulares.pdfplumber.open", return_value=FakePdf(page)):
+        with patch("motor.verificacion.resultados_tabulares.pdfplumber.open", return_value=FakePdf(page)):
             return wine_table3_components(CLAIM, self.bundle, self.source)
 
     def test_recalculates_reported_white_precisions_from_confusion_matrix(self):

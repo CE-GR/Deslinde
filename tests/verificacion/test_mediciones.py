@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from ingesta import EvidenceRegistry, TableArtifact
-from mediciones import OPEN, YES, NO, diagnostic_sources, scoped_components
+from motor.ingesta import EvidenceRegistry, TableArtifact
+from motor.verificacion.mediciones import OPEN, YES, NO, diagnostic_sources, scoped_components
 
 
 class MeasurementsTest(unittest.TestCase):

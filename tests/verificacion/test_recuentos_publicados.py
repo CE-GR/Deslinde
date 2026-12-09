@@ -4,11 +4,11 @@ from types import SimpleNamespace as NS
 
 import pandas as pd
 
-from cohorte_descriptiva import clinical_statement, cohort_components
-from diseno_simulado import design_components, design_statement, GEOMETRY, AXES
-from estadistica_prosa import normal_tail_statement, normal_tail_components
-from ingesta import TableArtifact, EvidenceRegistry, PageRecord
-from mediciones import diagnostic_sources, YES, NO, OPEN
+from motor.verificacion.cohorte_descriptiva import clinical_statement, cohort_components
+from motor.verificacion.diseno_simulado import design_components, design_statement, GEOMETRY, AXES
+from motor.verificacion.estadistica_prosa import normal_tail_statement, normal_tail_components
+from motor.ingesta import TableArtifact, EvidenceRegistry, PageRecord
+from motor.verificacion.mediciones import diagnostic_sources, YES, NO, OPEN
 
 
 def make_bundle(tables, page):

@@ -3,9 +3,9 @@ import unittest
 from tests.rutas import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
-from ingesta import ingest_paper_folder
-from mediciones import NO, OPEN, YES
-from resultados_tsanas import mae_summary_components, rf_superiority_components
+from motor.ingesta import ingest_paper_folder
+from motor.verificacion.mediciones import NO, OPEN, YES
+from motor.verificacion.resultados_tsanas import mae_summary_components, rf_superiority_components
 
 
 PAPER = DATA_ROOT / "prueba_externa_20261209/02_Tsanas_2012_Energy"
@@ -53,11 +53,11 @@ class TsanasErrorTests(unittest.TestCase):
         cls.source = cls.bundle.registry.register_citation(cls.bundle.main_pdf.rel_path, "p.1 Abstract")
 
     def evaluate_mae(self, text=LAYOUT):
-        with patch("resultados_tsanas.pdfplumber.open", return_value=FakePdf(FakePage(text))):
+        with patch("motor.verificacion.resultados_tsanas.pdfplumber.open", return_value=FakePdf(FakePage(text))):
             return mae_summary_components(MAE_CLAIM, self.bundle, self.source)
 
     def evaluate_rf(self, text=LAYOUT):
-        with patch("resultados_tsanas.pdfplumber.open", return_value=FakePdf(FakePage(text))):
+        with patch("motor.verificacion.resultados_tsanas.pdfplumber.open", return_value=FakePdf(FakePage(text))):
             return rf_superiority_components(RF_CLAIM, self.bundle, self.source)
 
     def test_mae_summary_matches_data_count_target_mapping_and_table5(self):

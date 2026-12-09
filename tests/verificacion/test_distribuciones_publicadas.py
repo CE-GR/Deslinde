@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from cardinalidad import Cardinalities, repeated_outputs
-from distribuciones_publicadas import caption_profiles, profile_parts, stage_summary, STAGE_SUMMARY
-from ingesta import EvidenceRegistry, PageRecord, TableArtifact
-from mediciones import YES, NO, OPEN, Component
-from proyeccion_grupos import Projection, dispersion_components, df_passages
+from motor.verificacion.cardinalidad import Cardinalities, repeated_outputs
+from motor.verificacion.distribuciones_publicadas import caption_profiles, profile_parts, stage_summary, STAGE_SUMMARY
+from motor.ingesta import EvidenceRegistry, PageRecord, TableArtifact
+from motor.verificacion.mediciones import YES, NO, OPEN, Component
+from motor.verificacion.proyeccion_grupos import Projection, dispersion_components, df_passages
 
 
 def table(name,frame):

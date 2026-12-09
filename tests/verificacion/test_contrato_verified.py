@@ -4,11 +4,11 @@ from tests.rutas import DATA_ROOT, requiere_datos
 from statistics import median
 import unittest
 
-from clasificador import ScientificSentenceClassifier
-from ingesta import EvidenceRegistry, ingest_paper_folder
-from mediciones import Component, OPEN, YES, enforce_verified_trace, diagnostic_sources
-from resultados_cohen import median_performance_components
-from verificador import ClaimAudit, review_paper
+from motor.ia.clasificador import ScientificSentenceClassifier
+from motor.ingesta import EvidenceRegistry, ingest_paper_folder
+from motor.verificacion.mediciones import Component, OPEN, YES, enforce_verified_trace, diagnostic_sources
+from motor.verificacion.resultados_cohen import median_performance_components
+from motor.verificador import ClaimAudit, review_paper
 
 
 class VerificationContractTests(unittest.TestCase):

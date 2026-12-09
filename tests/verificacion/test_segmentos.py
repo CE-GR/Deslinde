@@ -3,11 +3,11 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from segmentos import clean_editorial_lines, join_page_continuations
-from verificador import split_academic_sentences, build_paper_claims
-from ingesta import ingest_paper_folder
-from clasificador import ScientificSentenceClassifier
-from recursos_citados import discover_resources
+from motor.segmentos import clean_editorial_lines, join_page_continuations
+from motor.verificador import split_academic_sentences, build_paper_claims
+from motor.ingesta import ingest_paper_folder
+from motor.ia.clasificador import ScientificSentenceClassifier
+from motor.recursos_citados import discover_resources
 
 
 class ProseReconstructionTests(unittest.TestCase):

@@ -6,9 +6,9 @@ from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import patch
 
-from agente_gemini import LocalTools, action_schema, run_claim_agent, run_agent_reviews
-from seleccion_agente import assess_claim, select_claims
-from rango_subgrupos import execute_range
+from motor.ia.agente_gemini import LocalTools, action_schema, run_claim_agent, run_agent_reviews
+from motor.ia.seleccion_agente import assess_claim, select_claims
+from motor.verificacion.rango_subgrupos import execute_range
 from tests.fixtures import fixture, action
 from tests.fixtures import new_paper
 
@@ -28,8 +28,8 @@ def binomial_fixture():
 
 class EligibilityTests(unittest.TestCase):
     def test_short_method_sentences_are_preserved_for_agent_only(self):
-        from ingesta import ingest_collection
-        from pistas_evidencia import candidate_catalogue
+        from motor.ingesta import ingest_collection
+        from motor.ia.pistas_evidencia import candidate_catalogue
         from tests.fixtures import make_pdf_text_bytes
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)
@@ -140,10 +140,10 @@ The alternative was greater.
         self.assertEqual(record['status'],'repeated_action')
 
     def test_no_eligible_case_never_starts_qwen_server_or_network(self):
-        from deslinde import run_collection_audit
+        from motor.revision import run_collection_audit
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);paper=new_paper(root)
-            with patch('qwen_agente.qwen_server') as server,patch('qwen_agente.urllib.request.urlopen') as network:
+            with patch('motor.ia.qwen_agente.qwen_server') as server,patch('motor.ia.qwen_agente.urllib.request.urlopen') as network:
                 result,_=run_collection_audit(paper,root/'out',agent_config={'provider':'qwen','manage_qwen_server':True})
             server.assert_not_called();network.assert_not_called()
             self.assertEqual(result['meta']['agent_status'],'skipped_no_compatible_claims')

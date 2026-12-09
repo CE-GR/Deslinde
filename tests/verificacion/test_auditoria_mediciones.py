@@ -6,12 +6,12 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from cardinalidad import cardinality_tables, check_cardinalities
-from ingesta import EvidenceRegistry, PageRecord, TableArtifact
-from mediciones import YES, OPEN, NO
-from panel_descriptivo import PANEL, panel_components
-from proyeccion_grupos import equations, reproduce, difference, GAP
-from recuentos_eventos import FREQUENCIES, record_counts
+from motor.verificacion.cardinalidad import cardinality_tables, check_cardinalities
+from motor.ingesta import EvidenceRegistry, PageRecord, TableArtifact
+from motor.verificacion.mediciones import YES, OPEN, NO
+from motor.verificacion.panel_descriptivo import PANEL, panel_components
+from motor.verificacion.proyeccion_grupos import equations, reproduce, difference, GAP
+from motor.verificacion.recuentos_eventos import FREQUENCIES, record_counts
 
 
 def page(text, number=1):
@@ -75,11 +75,11 @@ class ProjectionTest(unittest.TestCase):
         from pathlib import Path
         self.result.ocr_used=True
         self.b.folder=Path(".")
-        with patch("proyeccion_grupos.ocr_pdf_page",return_value=self.text.replace(" - (4.0)", " + (4.0)")):
+        with patch("motor.verificacion.proyeccion_grupos.ocr_pdf_page",return_value=self.text.replace(" - (4.0)", " + (4.0)")):
             self.assertEqual(self.calc().parts[0].verdict,OPEN)
-        with patch("proyeccion_grupos.ocr_pdf_page",return_value=self.text.replace("mm.","kg.")):
+        with patch("motor.verificacion.proyeccion_grupos.ocr_pdf_page",return_value=self.text.replace("mm.","kg.")):
             self.assertEqual(self.calc().parts[0].verdict,OPEN)
-        with patch("proyeccion_grupos.ocr_pdf_page",return_value=self.weights+" "+self.text+" "+self.gap):
+        with patch("motor.verificacion.proyeccion_grupos.ocr_pdf_page",return_value=self.weights+" "+self.text+" "+self.gap):
             self.assertEqual(self.calc().parts[0].verdict,YES)
 
     def test_weights_need_independent_anchor(self):

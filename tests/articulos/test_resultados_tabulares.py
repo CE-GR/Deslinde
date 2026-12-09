@@ -3,9 +3,9 @@ import unittest
 from tests.rutas import DATA_ROOT, requiere_datos
 from types import SimpleNamespace
 
-from ingesta import ingest_paper_folder
-from estadistica_tabular import matrices, reproduce_matrix, prose_matrix_result
-from resultados_tabulares import (
+from motor.ingesta import ingest_paper_folder
+from motor.verificacion.estadistica_tabular import matrices, reproduce_matrix, prose_matrix_result
+from motor.verificacion.resultados_tabulares import (
     HIGH_PAIR,
     IMPORTANCE_CLAIM,
     TABLES_DESCRIPTION,
@@ -16,7 +16,7 @@ from resultados_tabulares import (
     table_caption_components,
     wine_tolerance_setup_components,
 )
-from mediciones import NO, OPEN, YES
+from motor.verificacion.mediciones import NO, OPEN, YES
 
 
 PAPER = DATA_ROOT / "prueba_externa_20261209/02_Tsanas_2012_Energy"

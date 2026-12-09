@@ -1,8 +1,10 @@
-# Deslinde · versión oficial v16 revisada
+# Deslinde
+
+Deslinde revisa afirmaciones científicas a partir del artículo, sus datos y sus suplementos. Para cada afirmación registra el cálculo, la evidencia y un veredicto.
 
 ## Ejecutar un artículo o una colección
 
-Desde esta carpeta en Linux, con Poppler instalado (pdftotext y pdftoppm), Tesseract para OCR (se incluye tessdata_fast en inglés para escaneos) y Python 3.14:
+El entorno probado usa Linux, Python 3.14, Poppler (`pdftotext` y `pdftoppm`) y Tesseract. El paquete incluye los datos de OCR en inglés para documentos escaneados.
 
 ```bash
 python3 -m venv .venv
@@ -10,7 +12,23 @@ python3 -m venv .venv
 .venv/bin/python ejecutar_jurado.py --entrada "/ruta/al/articulo_o_coleccion" --salida "/ruta/a/una_salida_nueva" --pistas crossencoder --agente none
 ```
 
-La entrada contiene paper.pdf y puede incluir README.md, data/ y supplements/. La salida incluye index.html, los dosieres, collection_report.json y el recibo de ejecución. El comando usa el clasificador NumPy y el recuperador ONNX incluidos, ejecuta en CPU y consume 0 USD de API.
+Cada carpeta de artículo contiene `paper.pdf` y puede incluir `README.md`, `data/` y `supplements/`. También se puede pasar una colección de carpetas. La salida incluye index.html, los dosieres, collection_report.json y el recibo de ejecución. El comando usa el clasificador NumPy y el recuperador ONNX incluidos, ejecuta en CPU y consume 0 USD de API.
+
+## Estructura del proyecto
+
+| Ruta | Contenido |
+|---|---|
+| `ejecutar_jurado.py` | Comando de revisión para un artículo o una colección. |
+| `motor/` | Ingesta, revisión por artículo, diagnósticos y síntesis de la colección. |
+| `motor/verificacion/` | Cálculos estadísticos y reglas para relacionar las cifras con la afirmación completa. |
+| `motor/ia/` | Clasificador, recuperación de pasajes y agentes. |
+| `modelos/` | Pesos del clasificador, recuperadores ONNX y OCR inglés, con sus manifiestos. |
+| `plantillas/` | Visor HTML que acompaña los resultados. |
+| `herramientas/` | Evaluación de revisiones y arranque opcional de Qwen. |
+| `tests/` | Pruebas de verificación, artículos, modelos e integración. |
+| `docs/`, `licenses/` | Documentación técnica, procedencia y licencias de terceros. |
+
+Para usar el agente opcional de Google, consulta la [guía de Gemini](docs/GEMINI.md). El clasificador y el Cross-Encoder se ejecutan localmente con el comando anterior.
 
 ## Contrato de verificación
 
@@ -18,7 +36,7 @@ Verified requiere un componente aprobado con la operación ejecutada, el cálcul
 
 ## Reproducir las pruebas
 
-Desde la raíz del repositorio, con el entorno anterior preparado, ejecuta la suite completa con:
+Desde la raíz del repositorio, usa el mismo entorno de Python.
 
 ```bash
 .venv/bin/python -m pip install -r requirements-test.txt
@@ -38,7 +56,7 @@ Para ejecutar solo un grupo, cambia `-s tests` por `-s tests/modelos`, por ejemp
 
 La suite busca los artículos en `../Data/`. Si tienes las colecciones completas en otra ruta, define `DESLINDE_TEST_DATA` con la carpeta que contiene `AI_Robotix_Hackathon_Papers/`, `prueba_externa_20261209/` y `reserva_fisher_20261209/`. Al ejecutar un clon independiente, unittest indica las pruebas omitidas por falta de artículos, modelos opcionales o lanzadores locales. Si configuras explícitamente la ruta de datos, la falta de una colección requerida se informa como error.
 
-El manifiesto SHA256SUMS permite comprobar los archivos con `sha256sum -c SHA256SUMS`. Los créditos de modelos y datos están en MODELOS_Y_FUENTES.md.
+El manifiesto SHA256SUMS permite comprobar los archivos con `sha256sum -c SHA256SUMS`. Los créditos de modelos y datos están en [Modelos y fuentes](docs/MODELOS_Y_FUENTES.md).
 
 ## Resultados de desarrollo
 

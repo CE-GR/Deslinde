@@ -7,9 +7,9 @@ import unittest
 from unittest.mock import patch
 import urllib.error
 
-from agente_gemini import action_schema, run_claim_agent, run_agent_reviews
-from gemini_cliente import GeminiError
-from qwen_agente import QwenClient, json_schema
+from motor.ia.agente_gemini import action_schema, run_claim_agent, run_agent_reviews
+from motor.ia.gemini_cliente import GeminiError
+from motor.ia.qwen_agente import QwenClient, json_schema
 from tests.fixtures import fixture, action
 
 
@@ -30,7 +30,7 @@ class QwenAgentTests(unittest.TestCase):
 
     def test_real_transport_shape_loopback_no_keys_and_call_budget(self):
         client=QwenClient(max_calls=1)
-        with patch('qwen_agente.urllib.request.urlopen',return_value=response(action('finish'))) as network:
+        with patch('motor.ia.qwen_agente.urllib.request.urlopen',return_value=response(action('finish'))) as network:
             client.generate('rules',{'claim':'Original unshortened claim'},action_schema())
             request=network.call_args.args[0]
             self.assertEqual(request.full_url,'http://127.0.0.1:18082/v1/chat/completions')
@@ -44,7 +44,7 @@ class QwenAgentTests(unittest.TestCase):
     def test_local_429_stops_without_remote_fallback(self):
         client=QwenClient()
         error=urllib.error.HTTPError('localhost',429,'busy',{},None)
-        with patch('qwen_agente.urllib.request.urlopen',side_effect=error) as network:
+        with patch('motor.ia.qwen_agente.urllib.request.urlopen',side_effect=error) as network:
             for _ in range(2):
                 with self.assertRaises(GeminiError):client.generate('',{},action_schema())
             self.assertEqual(network.call_count,1)
@@ -53,7 +53,7 @@ class QwenAgentTests(unittest.TestCase):
     def test_truncated_generation_cannot_dispatch_even_valid_looking_json(self):
         b,c=fixture()
         proposed=action('calculate_range',source_id='T1',groups=['a','b'],claim_quote=c.claim_text)
-        with patch('qwen_agente.urllib.request.urlopen',return_value=response(proposed,'length')):
+        with patch('motor.ia.qwen_agente.urllib.request.urlopen',return_value=response(proposed,'length')):
             record=run_claim_agent(b,c,QwenClient(),max_steps=1)
         self.assertEqual(c.verdict,'No se puede evaluar')
         self.assertEqual(record['trace'][0]['error_code'],'incomplete_response')
@@ -64,7 +64,7 @@ class QwenAgentTests(unittest.TestCase):
             if mode=='altered':c.claim_text=c.claim_text.replace('25 to','35 to')
             if mode=='missing':b.tables[0].df=b.tables[0].df.drop(columns=['test result'])
             proposed=action('calculate_range',source_id='T1',groups=['a','b'],claim_quote=c.claim_text)
-            with patch('qwen_agente.urllib.request.urlopen',return_value=response(proposed)):
+            with patch('motor.ia.qwen_agente.urllib.request.urlopen',return_value=response(proposed)):
                 record=run_claim_agent(b,c,QwenClient(),max_steps=1)
             self.assertEqual(c.verdict,expected)
             self.assertEqual(record['provider'],'local llama.cpp')
@@ -73,17 +73,17 @@ class QwenAgentTests(unittest.TestCase):
     def test_qwen_verdict_prose_and_fabricated_citation_cannot_promote(self):
         for proposal in [action('finish',diagnosis='Verified'),action('finish',evidence=[{'source_id':'P999','quote':'made up evidence'}])]:
             b,c=fixture()
-            with patch('qwen_agente.urllib.request.urlopen',return_value=response(proposal)):
+            with patch('motor.ia.qwen_agente.urllib.request.urlopen',return_value=response(proposal)):
                 run_claim_agent(b,c,QwenClient(),max_steps=1)
             self.assertEqual(c.verdict,'No se puede evaluar')
 
     def test_local_tokens_are_not_billed_api_tokens_in_full_pipeline(self):
         from tests.fixtures import new_paper
-        from deslinde import run_collection_audit
+        from motor.revision import run_collection_audit
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp);paper=new_paper(folder,binomial=True)
             # A response per call, no external API and no server required for this contract test.
-            with patch('qwen_agente.urllib.request.urlopen',side_effect=lambda *a,**k:response(action('finish'))):
+            with patch('motor.ia.qwen_agente.urllib.request.urlopen',side_effect=lambda *a,**k:response(action('finish'))):
                 result,_=run_collection_audit(paper,folder/'out',agent_config={'provider':'qwen','max_claims':1})
             meta=result['meta']
             self.assertEqual(meta['api_cost_usd'],0)

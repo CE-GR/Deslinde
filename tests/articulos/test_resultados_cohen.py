@@ -2,9 +2,9 @@
 import unittest
 from tests.rutas import DATA_ROOT, requiere_datos
 
-from ingesta import ingest_paper_folder
-from mediciones import NO, OPEN, YES
-from resultados_cohen import (stage_sensitivity_components, mutation_count_components,
+from motor.ingesta import ingest_paper_folder
+from motor.verificacion.mediciones import NO, OPEN, YES
+from motor.verificacion.resultados_cohen import (stage_sensitivity_components, mutation_count_components,
                               MUTATION_COUNT_CLAIM)
 
 

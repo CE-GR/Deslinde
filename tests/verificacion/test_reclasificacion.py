@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from ingesta import EvidenceRegistry, TableArtifact, read_pdf_artifact
-from mediciones import YES, OPEN
-from reclasificacion import (FIELDS, reclassification_counts, reclassification_components,
+from motor.ingesta import EvidenceRegistry, TableArtifact, read_pdf_artifact
+from motor.verificacion.mediciones import YES, OPEN
+from motor.verificacion.reclasificacion import (FIELDS, reclassification_counts, reclassification_components,
                             reclassification_pdf_table)
 
 
