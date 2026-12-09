@@ -1,6 +1,6 @@
 """Reproduction tests for CancerSEEK stage sensitivity from local Table S4."""
 import unittest
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 
 from ingesta import ingest_paper_folder
 from mediciones import NO, OPEN, YES
@@ -8,8 +8,7 @@ from resultados_cohen import (stage_sensitivity_components, mutation_count_compo
                               MUTATION_COUNT_CLAIM)
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/AI_Robotix_Hackathon_Papers/02_Cohen_2018_CancerSEEK"
+PAPER = DATA_ROOT / "AI_Robotix_Hackathon_Papers/02_Cohen_2018_CancerSEEK"
 CLAIM = ("The median sensitivity of CancerSEEK was 73% for the most common stage evaluated "
          "(stage II), similar (78%) for stage III cancers, and lower (43%) for stage I cancers (Fig. 2B).")
 MUTATION_CLAIM = ("In practice, the panel performed considerably better, detecting at least one mutation in "
@@ -17,6 +16,7 @@ MUTATION_CLAIM = ("In practice, the panel performed considerably better, detecti
                   "in our study (Fig. 1, colored dots; fig. S1; and table S2).")
 
 
+@requiere_datos(PAPER)
 class CohenStageSensitivityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

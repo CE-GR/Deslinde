@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from tests.fixtures import make_pdf_text_bytes
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -16,25 +17,6 @@ from deslinde import run_collection_audit
 from entrenar_clasificador import csabstruct_unique_abstracts_by_split
 from ingesta import EvidenceRegistry, PdfArtifact, PageRecord, PaperBundle, TableArtifact, audit_code_file, ingest_paper_folder, run_python_sandboxed
 from verificador import NON_FINDING_RE, audit_cited_table_claim, audit_tabular_data, build_paper_claims, cited_table_pdf_pages, is_figure_axis_or_banner_noise, parse_number_tokens, parse_reported_range, referenced_table_artifacts, review_paper
-
-
-def _make_pdf_text_bytes(text: str) -> bytes:
-    """Genera un PDF mínimo válido sin dependencias pesadas usando reportlab."""
-    from io import BytesIO
-    from reportlab.lib.pagesizes import letter
-    from reportlab.pdfgen import canvas
-
-    buf = BytesIO()
-    c = canvas.Canvas(buf, pagesize=letter)
-    y = 750
-    for line in text.splitlines():
-        c.drawString(45, y, line[:100])
-        y -= 14
-        if y < 50:
-            c.showPage()
-            y = 750
-    c.save()
-    return buf.getvalue()
 
 
 class DeslindeFinalTests(unittest.TestCase):
@@ -135,7 +117,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study"
             (root / "data").mkdir(parents=True)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Allele Frequency Comparison\nAbstract\n"
                 "The allele frequency was 0.50 in 30 affected people and 0.16 in 91 controls (Z = 2.44, P = 0.014).\n"
             ))
@@ -154,7 +136,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study"
             (root / "data").mkdir(parents=True)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "APOE-e4 and Familial Alzheimer Disease\nAbstract\n"
                 "The association of the APOE-e4 allele with familial Alzheimer disease was significantly increased compared to population controls.\n"
             ))
@@ -175,7 +157,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study"
             root.mkdir()
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Allele Frequency Study\nAbstract\n"
                 "The alele frequency was 0.50 t 0.06 in affected patients, a highly significant result.\n"
             ))
@@ -240,7 +222,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study"
             root.mkdir()
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Example Study\nAbstract\n"
                 "Error bars represent 95% confidence intervals.\n"
                 "The complete data set, including all protein levels, is provided in tables S5 and S6.\n"
@@ -266,7 +248,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study"
             (root / "data").mkdir(parents=True)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Coincidental Numbers Study\nAbstract\n"
                 "We observed a 17.0% increase in the pathogen-specific clinical outcome.\n"
             ))
@@ -282,7 +264,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study"
             (root / "data").mkdir(parents=True)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "IDH1 Prevalence Study\nAbstract\n"
                 "We found IDH1 alterations in 18 of 149 patients (12%).\n"
             ))
@@ -420,7 +402,7 @@ class DeslindeFinalTests(unittest.TestCase):
             root = Path(tmp)
             s1 = root / "study_alpha"
             (s1 / "data").mkdir(parents=True)
-            (s1 / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (s1 / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Alpha Diagnostic Evaluation\n"
                 "Abstract\n"
                 "We evaluated our blood classifier on 6 synthetic samples.\n"
@@ -441,7 +423,7 @@ class DeslindeFinalTests(unittest.TestCase):
 
             s2 = root / "study_beta"
             (s2 / "data").mkdir(parents=True)
-            (s2 / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (s2 / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Beta Replication Study\n"
                 "Abstract\n"
                 "We evaluated TP53 mutations in an overlapping patient cohort.\n"
@@ -485,20 +467,20 @@ class DeslindeFinalTests(unittest.TestCase):
                 (p / "data").mkdir(parents=True)
 
             # Paper 1 y Paper 2 comparten la misma matriz numérica con columnas renombradas pero reportan conclusiones opuestas sobre BRCA1
-            (p1 / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (p1 / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "BRCA1 Positive Biomarker Study\nAbstract\n"
                 "We found a significant improvement in BRCA1 detection sensitivity (85.0%).\n"
             ))
             (p1 / "data" / "metrics_a.csv").write_text("sample_id,score_a,score_b\nS1001,0.91,0.12\nS1002,0.88,0.19\nS1003,0.94,0.08\n")
 
-            (p2 / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (p2 / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "BRCA1 Null Validation Study\nAbstract\n"
                 "After adjustment, BRCA1 association was no longer statistically significant (P = 0.64).\n"
             ))
             (p2 / "data" / "metrics_renamed.csv").write_text("participant_id,x_val,y_val\nS1001,0.91,0.12\nS1002,0.88,0.19\nS1003,0.94,0.08\n")
 
             # Paper 3 afirma que BRCA1 está upregulated cuando la tabla registra log2FC = -1.85
-            (p3 / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (p3 / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Expression Flip Audit\nAbstract\n"
                 "We found that BRCA1 was strongly upregulated across tumor samples.\n"
             ))
@@ -516,7 +498,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study_planted_z"
             (root / "data").mkdir(parents=True)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Planted Two-Group Trial\nAbstract\n"
                 "The response frequency was 0.26 in 50 cases versus 0.24 in 50 controls (Z = 4.80, P = 0.001).\n"
             ))
@@ -531,7 +513,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study_ocr_backed"
             (root / "data").mkdir(parents=True)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Legacy Scan Study\nAbstract\n"
                 "The alele frequency in 30 patients was 0.50 t 0.06 versus 0.16 in 91 controls.\n"
             ))
@@ -609,7 +591,7 @@ class DeslindeFinalTests(unittest.TestCase):
         from verificador import VerifiedFact
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes("Inference study\nAbstract\nWe found an effect in 40 subjects."))
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes("Inference study\nAbstract\nWe found an effect in 40 subjects."))
             bundle = ingest_paper_folder(root)
             cite = bundle.registry.register_citation("paper.pdf", "p.1")
             fact = VerifiedFact("discrimination", .60, {"statistic", "score"}, [cite], "C statistic = .60", is_aggregate=True)
@@ -687,7 +669,7 @@ class DeslindeFinalTests(unittest.TestCase):
             return ClassifiedSentence(text, page, section, "finding", .9, True, False, text, "")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes("Recovery study\nAbstract\nWe found an effect in 40 subjects."))
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes("Recovery study\nAbstract\nWe found an effect in 40 subjects."))
             bundle = ingest_paper_folder(root)
             sentences = [f"We found a response in {i+10}% of patients in cohort {i}." for i in range(12)]
             sentences += ["We found no response in 10% of patients in cohort 0."]
@@ -706,7 +688,7 @@ class DeslindeFinalTests(unittest.TestCase):
         from verificador import VerifiedFact
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes("Scope Study\nAbstract\nWe found an effect in 40 subjects."))
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes("Scope Study\nAbstract\nWe found an effect in 40 subjects."))
             bundle = ingest_paper_folder(root)
             cite = bundle.registry.register_citation("paper.pdf", "p.1")
             fact = VerifiedFact("sensitivity", 80, {"sensitivity"}, [cite], "Sensitivity = 80%", is_aggregate=True)
@@ -726,7 +708,7 @@ class DeslindeFinalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "study_nb_xl"
             (root / "data").mkdir(parents=True)
-            (root / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (root / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Notebook and Spreadsheet Audit\nAbstract\n"
                 "We evaluated a two-sided model with AUC = 0.880 on 12 patients.\n"
             ))
@@ -765,7 +747,7 @@ class DeslindeFinalTests(unittest.TestCase):
             (s1 / "data").mkdir(parents=True)
             (s2 / "data").mkdir(parents=True)
 
-            (s1 / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (s1 / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Survival and Score Evaluation\nAbstract\n"
                 "The risk score achieved an AUC of 0.900 in 16 patients.\n"
                 "Patients in the mutant group had a median survival of 40.0 months versus 12.0 months (log-rank P < 0.05).\n"
@@ -793,7 +775,7 @@ class DeslindeFinalTests(unittest.TestCase):
             (s1 / "data" / "clinical.csv").write_text("\n".join(rows_s1), encoding="utf-8")
 
             # Estudio 2 recicla 6 filas continuas idénticas sin columna patient_id y con conflicto en P001 si aparece en tabla de etiquetas
-            (s2 / "paper.pdf").write_bytes(_make_pdf_text_bytes(
+            (s2 / "paper.pdf").write_bytes(make_pdf_text_bytes(
                 "Recycled Subset Study\nAbstract\nWe analyzed 6 clinical specimens.\n"
             ))
             rows_s2 = [

@@ -10,7 +10,7 @@ import urllib.error
 from agente_gemini import action_schema, run_claim_agent, run_agent_reviews
 from gemini_cliente import GeminiError
 from qwen_agente import QwenClient, json_schema
-from test_agente_gemini import fixture, action
+from tests.fixtures import fixture, action
 
 
 def response(proposal, finish='stop'):
@@ -78,7 +78,7 @@ class QwenAgentTests(unittest.TestCase):
             self.assertEqual(c.verdict,'No se puede evaluar')
 
     def test_local_tokens_are_not_billed_api_tokens_in_full_pipeline(self):
-        from test_revision_jurado import new_paper
+        from tests.fixtures import new_paper
         from deslinde import run_collection_audit
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp);paper=new_paper(folder,binomial=True)

@@ -1,32 +1,13 @@
 import io
 import json
 import os
-from types import SimpleNamespace
 import unittest
+from tests.fixtures import action, fixture
 from unittest.mock import patch
 import urllib.error
 
-import pandas as pd
 from agente_gemini import LocalTools, action_schema, run_claim_agent
 from gemini_cliente import GeminiClient, GeminiError
-from ingesta import EvidenceRegistry, TableArtifact
-from verificador import ClaimAudit
-
-
-def action(name, **kwargs):
-    return dict(action=name,query="",source_id="",groups=[],claim_quote="",diagnosis="",missing=[],evidence=[],binomial=None,**{}) | kwargs
-
-
-def fixture():
-    t=TableArtifact('observations.csv','csv','',1,pd.DataFrame({
-        'patient id':[str(i) for i in range(8)],'tumor type':['A']*4+['B']*4,
-        'test result':['positive']+['negative']*3+['positive']*3+['negative']}))
-    registry=EvidenceRegistry('synthetic',valid_files={'observations.csv'},line_counts={'observations.csv':9})
-    b=SimpleNamespace(paper_id='synthetic',tables=[t],main_pdf=None,supplement_pdfs=[],doc_files={},registry=registry)
-    registry.pdf_page_counts["paper.pdf"] = 1
-    source = registry.register_citation("paper.pdf", "p.1")
-    c=ClaimAudit(1,'The sensitivities (25 to 75%) to detect two cancer types (A and B).',source, 'No se puede evaluar','',[])
-    return b,c
 
 
 class AgentBoundaryTests(unittest.TestCase):

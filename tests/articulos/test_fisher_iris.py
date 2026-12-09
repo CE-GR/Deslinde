@@ -1,5 +1,5 @@
 import unittest
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
@@ -10,8 +10,7 @@ from ingesta import EvidenceRegistry, PageRecord, TableArtifact
 from mediciones import OPEN, YES
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/reserva_fisher_20261209/Fisher_1936"
+PAPER = DATA_ROOT / "reserva_fisher_20261209/Fisher_1936"
 FIGURE_TEXT = ("The diagram, Fig. 1, shows the actual distributions of the compound measurement "
                "adopted in the individuals of the three species measured.")
 P5 = ("In this expression the coefficients are normalized. If in this expression we substitute the values "
@@ -37,6 +36,7 @@ def make_bundle():
     return NS(folder=PAPER, main_pdf=NS(rel_path="paper.pdf", pages=pages), tables=[table], registry=registry)
 
 
+@requiere_datos(PAPER)
 class FisherFigureTests(unittest.TestCase):
     def setUp(self):
         self.bundle = make_bundle()

@@ -9,9 +9,9 @@ import tempfile
 import unittest
 
 from clasificador import ScientificSentenceClassifier
-from test_revision_jurado import new_paper
+from tests.fixtures import new_paper
 
-ROOT=Path(__file__).resolve().parent
+from tests.rutas import PROJECT_ROOT as ROOT
 
 
 class ModelActivationTests(unittest.TestCase):

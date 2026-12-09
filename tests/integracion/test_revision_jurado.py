@@ -16,7 +16,7 @@ from deslinde import run_collection_audit
 from integridad_editorial import check_local_corrections
 from ingesta import EvidenceRegistry, TableArtifact
 from recursos_citados import discover_resources
-from test_mvp import _make_pdf_text_bytes
+from tests.fixtures import new_paper
 
 SUCCESS={'modelVersion':'test-response-only','usageMetadata':{'promptTokenCount':10,'candidatesTokenCount':3},
          'candidates':[{'finishReason':'STOP','content':{'parts':[{'text':'{"ok":true}'}]}}]}
@@ -24,34 +24,6 @@ SUCCESS={'modelVersion':'test-response-only','usageMetadata':{'promptTokenCount'
 
 def http_error(code):
     return urllib.error.HTTPError('https://generativelanguage.googleapis.com/',code,'secret-not-to-log',{},io.BytesIO(b'secret-not-to-log'))
-
-
-def new_paper(root, binomial=False):
-    folder=root/'orbital_photometry_new';folder.mkdir()
-    (folder/'paper.pdf').write_bytes(_make_pdf_text_bytes('''Independent orbital photometry experiment
-Abstract
-We observed a median stellar flux of 14.5 units in 31 observations (Table 1).
-The telescope detected 19 transient events among 31 observations (61.3%).
-Methods
-Calibrated fluxes were recorded once per orbit. Raw records were not supplied.
-Results
-The calibrated stellar flux ranged from 8.2 to 23.7 units across orbital observations.
-Data availability
-Code: https://github.com/example/orbital-study
-Dataset: 10.5281/zenodo.1234567
-'''))
-    if binomial:
-        (folder/'paper.pdf').write_bytes(_make_pdf_text_bytes("""Independent transient detection experiment
-Abstract
-The telescope detected 19 of 31 transient events (61.3%; P = 0.08).
-Methods
-We used an exact binomial test for telescope transient events.
-The null hypothesis probability was 0.5 and the alternative was two-sided.
-Results
-The telescope detected 19 of 31 transient events (61.3%; P = 0.08).
-"""))
-    (folder/'README.md').write_text('Synthetic fixture for execution tests, not a scientific paper. No raw records supplied.')
-    return folder
 
 
 class RetryTests(unittest.TestCase):
@@ -88,7 +60,7 @@ class RetryTests(unittest.TestCase):
 class NewFolderTests(unittest.TestCase):
     @patch.dict(os.environ,{'GEMINI_API_KEY':'unit-test-value'},clear=True)
     def test_mocked_model_can_act_on_new_claim_and_cost_is_attributed(self):
-        from test_agente_gemini import action
+        from tests.fixtures import action
         raw=json.loads(json.dumps(SUCCESS))
         raw['candidates'][0]['content']['parts'][0]['text']=json.dumps(action('finish',diagnosis='Faltan registros individuales.'))
         with tempfile.TemporaryDirectory() as tmp:

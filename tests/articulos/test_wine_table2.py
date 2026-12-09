@@ -1,6 +1,6 @@
 """Tests for checking Cortez et al.'s abstract summary against Table 2."""
 import unittest
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
 from ingesta import ingest_paper_folder
@@ -10,8 +10,7 @@ from resultados_tabulares import wine_svm_superiority_components
 from verificador import build_paper_claims
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PAPER = ROOT / "Data/prueba_externa_20261209/01_Cortez_2009_Wine"
+PAPER = DATA_ROOT / "prueba_externa_20261209/01_Cortez_2009_Wine"
 CLAIM = ("The support vector machine achieved promising results, outperforming the multiple regression "
          "and neural network methods.")
 TABLE = """Table 2. The wine modeling results (test set errors and selected models; best values in bold).
@@ -43,6 +42,7 @@ class FakePdf:
         return False
 
 
+@requiere_datos(PAPER)
 class WineTable2Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -69,7 +69,7 @@ class WineTable2Tests(unittest.TestCase):
         self.assertEqual([part.verdict for part in parts], [OPEN])
 
     def test_claim_level_keeps_table_ranking_as_partial_evidence(self):
-        classifier = ScientificSentenceClassifier(ROOT / "mvp final/modelo_oraciones.json")
+        classifier = ScientificSentenceClassifier()
         claims, _, _ = build_paper_claims(self.bundle, classifier, [], [])
         claim = next(c for c in claims if "support vector machine" in c.claim_text.lower())
         self.assertEqual(claim.verdict, OPEN)

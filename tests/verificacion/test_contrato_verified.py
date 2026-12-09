@@ -1,6 +1,6 @@
 """Regressions for whole-claim verification, evidence scope and JSON provenance."""
 from dataclasses import asdict
-from pathlib import Path
+from tests.rutas import DATA_ROOT, requiere_datos
 from statistics import median
 import unittest
 
@@ -45,10 +45,10 @@ class VerificationContractTests(unittest.TestCase):
             self.assertEqual(self.decide(parts).verdict, OPEN)
 
 
-ROOT = Path(__file__).resolve().parent.parent / 'Data' / 'AI_Robotix_Hackathon_Papers'
+ROOT = DATA_ROOT / 'AI_Robotix_Hackathon_Papers'
 
 
-@unittest.skipUnless(ROOT.is_dir(), 'Requires starter collection')
+@requiere_datos(ROOT)
 class StarterContractTests(unittest.TestCase):
     def test_controls_by_text_and_full_median_trace(self):
         model = ScientificSentenceClassifier()
