@@ -6,9 +6,9 @@ from tests.fixtures import retrieval_bundle
 
 import numpy as np
 
-from pistas_evidencia import candidate_catalogue, eligible_candidates, add_evidence_leads, compatible_conditions
-from recuperador_evidencia import EvidenceRetriever, lexical_scores, features
-from verificador import ClaimAudit
+from motor.ia.pistas_evidencia import candidate_catalogue, eligible_candidates, add_evidence_leads, compatible_conditions
+from motor.ia.recuperador_evidencia import EvidenceRetriever, lexical_scores, features
+from motor.verificador import ClaimAudit
 
 
 class RetrievalTests(unittest.TestCase):
@@ -69,11 +69,11 @@ class RetrievalTests(unittest.TestCase):
         self.assertTrue(np.isfinite(features('', [''], [0], [0])).all())
         with self.assertRaises(ValueError):EvidenceRetriever('not-a-model')
 
-    @unittest.skipUnless((PROJECT_ROOT/'modelos_evidencia/minilm/model.onnx').exists(),'Optional downloaded models absent')
+    @unittest.skipUnless((PROJECT_ROOT/'modelos/recuperacion/minilm/model.onnx').exists(),'Optional downloaded models absent')
     def test_downloaded_onnx_models_smoke(self):
         try:import onnxruntime,tokenizers
         except ImportError:self.skipTest('Optional runtime absent')
-        from recuperador_evidencia import LocalEncoder
+        from motor.ia.recuperador_evidencia import LocalEncoder
         encoder=LocalEncoder('minilm')
         self.assertEqual(encoder.inference_stats['onnx_batches'],0)
         encoder.encode([])

@@ -6,8 +6,8 @@ from tests.fixtures import action, fixture
 from unittest.mock import patch
 import urllib.error
 
-from agente_gemini import LocalTools, action_schema, run_claim_agent
-from gemini_cliente import GeminiClient, GeminiError
+from motor.ia.agente_gemini import LocalTools, action_schema, run_claim_agent
+from motor.ia.gemini_cliente import GeminiClient, GeminiError
 
 
 class AgentBoundaryTests(unittest.TestCase):
@@ -88,7 +88,7 @@ class ClientBoundaryTests(unittest.TestCase):
     @patch.dict(os.environ,{'GEMINI_API_KEY':'test-credential-not-real'},clear=True)
     def test_budget_stops_before_network(self):
         client=GeminiClient(max_estimated_usd=.000001)
-        with patch('gemini_cliente.urllib.request.urlopen') as network:
+        with patch('motor.ia.gemini_cliente.urllib.request.urlopen') as network:
             with self.assertRaises(GeminiError):client.generate('hello',{},action_schema())
             network.assert_not_called()
 
@@ -96,7 +96,7 @@ class ClientBoundaryTests(unittest.TestCase):
     def test_error_does_not_log_key_or_retry(self):
         client=GeminiClient()
         error=urllib.error.HTTPError('url',429,'test-credential-not-real',{},io.BytesIO(b'test-credential-not-real'))
-        with patch('gemini_cliente.urllib.request.urlopen',side_effect=error) as network:
+        with patch('motor.ia.gemini_cliente.urllib.request.urlopen',side_effect=error) as network:
             with self.assertRaises(GeminiError) as caught:client.generate('hello',{},action_schema())
             self.assertNotIn('test-credential',str(caught.exception))
             with self.assertRaises(GeminiError):client.generate('hello',{},action_schema())
@@ -107,7 +107,7 @@ class ClientBoundaryTests(unittest.TestCase):
         raw={'modelVersion':'test-version','usageMetadata':{'promptTokenCount':100,'candidatesTokenCount':20,'thoughtsTokenCount':30},
              'candidates':[{'finishReason':'STOP','content':{'parts':[{'text':'{"ready":true}','thoughtSignature':'opaque'}]}}]}
         client=GeminiClient()
-        with patch('gemini_cliente.urllib.request.urlopen',return_value=io.BytesIO(json.dumps(raw).encode())):
+        with patch('motor.ia.gemini_cliente.urllib.request.urlopen',return_value=io.BytesIO(json.dumps(raw).encode())):
             result=client.generate('hello',{},action_schema())
         self.assertEqual(result['proposal'],{'ready':True})
         self.assertAlmostEqual(client.estimated_cost_usd,.0002)

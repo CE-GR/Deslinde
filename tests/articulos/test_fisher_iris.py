@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from fisher_iris import FIGURE_CLAIM, figure_components, over_correction_components
-from ingesta import EvidenceRegistry, PageRecord, TableArtifact
-from mediciones import OPEN, YES
+from motor.verificacion.fisher_iris import FIGURE_CLAIM, figure_components, over_correction_components
+from motor.ingesta import EvidenceRegistry, PageRecord, TableArtifact
+from motor.verificacion.mediciones import OPEN, YES
 
 
 PAPER = DATA_ROOT / "reserva_fisher_20261209/Fisher_1936"
@@ -42,14 +42,14 @@ class FisherFigureTests(unittest.TestCase):
         self.bundle = make_bundle()
 
     def test_all_three_histograms_match_the_primary_figure(self):
-        with patch("fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT):
+        with patch("motor.verificacion.fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT):
             result = figure_components(FIGURE_TEXT, self.bundle, "claim")
         self.assertEqual([part.verdict for part in result], [YES])
         self.assertIn("150 observaciones", result[0].calculation)
 
     def test_perturbed_observation_does_not_keep_figure_verification(self):
         self.bundle.tables[0].df.loc[0, "sepal_length"] += 1.0
-        with patch("fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT):
+        with patch("motor.verificacion.fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT):
             result = figure_components(FIGURE_TEXT, self.bundle, "claim")
         self.assertEqual([part.verdict for part in result], [OPEN])
 
@@ -58,7 +58,7 @@ class FisherFigureTests(unittest.TestCase):
                  "of the extreme species [. virginica and I. setosa which are most reduced in the choice of the "
                  "compound measurement, while that of I. versicolor contributes the greater part of the sampling "
                  "error in the test of significance.")
-        with patch("fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT):
+        with patch("motor.verificacion.fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT):
             result = over_correction_components(claim, self.bundle, "claim")
         self.assertEqual([part.verdict for part in result], [YES, YES, YES])
         self.assertIn("66.35%", result[1].calculation)
@@ -70,8 +70,8 @@ class FisherFigureTests(unittest.TestCase):
                  "compound measurement, while that of I. versicolor contributes the greater part of the sampling "
                  "error in the test of significance.")
         # Force a reduction ranking where setosa is not reduced more than versicolor.
-        with patch("fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT), \
-             patch("fisher_iris.np.var", side_effect=[10, 1, 10, 2, 10, 3]):
+        with patch("motor.verificacion.fisher_iris.ocr_pdf_page", side_effect=lambda _p, n, **_kw: P5_ALT if n == 5 else P9_ALT), \
+             patch("motor.verificacion.fisher_iris.np.var", side_effect=[10, 1, 10, 2, 10, 3]):
             result = over_correction_components(claim, self.bundle, "claim")
         self.assertEqual([part.verdict for part in result], [OPEN])
 

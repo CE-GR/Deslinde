@@ -10,10 +10,10 @@ import unittest
 import pandas as pd
 from scipy.stats import fisher_exact
 
-from exclusividad_exacta import (ExactBudgetExceeded, analyze_pathways, attach_exact_analyses,
+from motor.verificacion.exclusividad_exacta import (ExactBudgetExceeded, analyze_pathways, attach_exact_analyses,
                                 exact_distribution, exclusivity_test, global_test, holm)
-from ingesta import EvidenceRegistry, TableArtifact
-from verificador import ClaimAudit
+from motor.ingesta import EvidenceRegistry, TableArtifact
+from motor.verificador import ClaimAudit
 
 
 def brute_distribution(n, margins):

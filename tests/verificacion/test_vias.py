@@ -7,10 +7,10 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from ingesta import EvidenceRegistry, TableArtifact, read_pdf_artifact
-from vias import pathway_counts, pathway_components
-from ausencia_genomica import absence_components
-from mediciones import YES, NO, OPEN
+from motor.ingesta import EvidenceRegistry, TableArtifact, read_pdf_artifact
+from motor.verificacion.vias import pathway_counts, pathway_components
+from motor.verificacion.ausencia_genomica import absence_components
+from motor.verificacion.mediciones import YES, NO, OPEN
 
 
 class PathwayTests(unittest.TestCase):

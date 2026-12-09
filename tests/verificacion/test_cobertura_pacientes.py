@@ -2,9 +2,9 @@
 import unittest
 import pandas as pd
 
-from ingesta import EvidenceRegistry, TableArtifact
-from pacientes import patient_components
-from mediciones import OPEN
+from motor.ingesta import EvidenceRegistry, TableArtifact
+from motor.verificacion.pacientes import patient_components
+from motor.verificacion.mediciones import OPEN
 
 
 class PositiveCohortCoverageTests(unittest.TestCase):

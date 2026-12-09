@@ -5,10 +5,10 @@ import unittest
 
 import pandas as pd
 
-from cohortes_variantes import variant_partition,variant_cohort_components
-from controles_inciertos import specificity_scenarios,uncertain_control_components
-from ingesta import TableArtifact,EvidenceRegistry
-from mediciones import diagnostic_sources,YES,OPEN
+from motor.verificacion.cohortes_variantes import variant_partition,variant_cohort_components
+from motor.verificacion.controles_inciertos import specificity_scenarios,uncertain_control_components
+from motor.ingesta import TableArtifact,EvidenceRegistry
+from motor.verificacion.mediciones import diagnostic_sources,YES,OPEN
 
 
 class CohortVariantTests(unittest.TestCase):

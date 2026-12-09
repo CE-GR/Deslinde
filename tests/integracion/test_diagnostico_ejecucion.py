@@ -5,10 +5,10 @@ from types import SimpleNamespace as NS
 import unittest
 
 import pandas as pd
-from diagnostico_ejecucion import attach_diagnostics, summarize_diagnostics
-from ingesta import EvidenceRegistry, TableArtifact
-from mediciones import Component, YES, NO, OPEN
-from verificador import ClaimAudit
+from motor.diagnostico_ejecucion import attach_diagnostics, summarize_diagnostics
+from motor.ingesta import EvidenceRegistry, TableArtifact
+from motor.verificacion.mediciones import Component, YES, NO, OPEN
+from motor.verificador import ClaimAudit
 
 
 def fixture(paper_id='unseen_materials_772'):
@@ -84,7 +84,7 @@ class ExecutionDiagnosticTests(unittest.TestCase):
             self.assertEqual(c.diagnosis['blocker_categories'],[])
 
     def test_module_has_no_development_profile_dependencies(self):
-        import diagnostico_ejecucion
+        from motor import diagnostico_ejecucion
         text=Path(diagnostico_ejecucion.__file__).read_text()
         for forbidden in ['diagnostico58','Meigs','Cohen','Parsons','Strittmatter','Mathys','/home/brau','AI_Robotix_Hackathon_Papers']:
             self.assertNotIn(forbidden,text)

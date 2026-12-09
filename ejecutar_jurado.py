@@ -32,26 +32,27 @@ def main():
         parser.error("La salida debe quedar separada de la carpeta de entrada.")
     if outgoing.exists() and any(outgoing.iterdir()):
         parser.error("La salida contiene archivos; usa una carpeta nueva para conservar cada ejecución.")
-    lock_path = root / "modelo_jurado.sha256.json"
+    classifier_dir = root / "modelos" / "clasificador"
+    lock_path = classifier_dir / "modelo_jurado.sha256.json"
     if not lock_path.is_file():
         parser.error("Falta modelo_jurado.sha256.json; descarga el paquete completo.")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     for name in ("modelo_oraciones.json", "modelo_oraciones.npz"):
-        path = root / name
+        path = classifier_dir / name
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != lock.get(name):
             parser.error(f"Modelo ausente o modificado: {name}. Restaura los pesos de esta entrega.")
     if args.pistas in ('minilm','crossencoder'):
         from importlib.util import find_spec
         if not find_spec('onnxruntime') or not find_spec('tokenizers'):
             parser.error('El recuperador necesita requirements-recuperador.txt; usa --pistas bm25 para modo ligero.')
-        model_dir=root/'modelos_evidencia'/args.pistas
-        manifest_path=root/'modelos_evidencia/manifest.json'
+        model_dir=root/'modelos/recuperacion'/args.pistas
+        manifest_path=root/'modelos/recuperacion/manifest.json'
         if not manifest_path.is_file():parser.error('Falta el manifiesto de los modelos locales.')
         manifest=json.loads(manifest_path.read_text())
         for name in ('model.onnx','tokenizer.json'):
             path=model_dir/name
-            suffix=f'modelos_evidencia/{args.pistas}/{name}'
-            expected=[entry['sha256'] for entry in manifest['files'] if entry['file'].endswith('/'+suffix)]
+            suffix=f'modelos/recuperacion/{args.pistas}/{name}'
+            expected=[entry['sha256'] for entry in manifest['files'] if entry['file']==suffix]
             if len(expected)!=1 or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=expected[0]:
                 parser.error(f'Modelo local ausente o modificado: {suffix}.')
     print('Clasificador IA: regresión logística entrenada, inferencia NumPy en CPU.',flush=True)
@@ -66,7 +67,7 @@ def main():
                        else 'sin clave: continúa local.' if requested_agent else 'desactivado.'),flush=True)
     print("Deslinde: cargando pesos y revisando archivos locales…", flush=True)
     started = time.monotonic()
-    from deslinde import run_collection_audit
+    from motor.revision import run_collection_audit
     use_agent = args.agente == 'gemini' or (args.agente == 'auto' and bool(os.environ.get('GEMINI_API_KEY','').strip()))
     config = dict(model=args.gemini_modelo,max_claims=args.agente_max_reclamos,max_calls=args.agente_max_llamadas,
                   max_estimated_usd=args.agente_presupuesto_usd) if use_agent else None

@@ -2,9 +2,9 @@
 import unittest
 from tests.rutas import DATA_ROOT, requiere_datos
 
-from ingesta import ingest_paper_folder
-from mediciones import OPEN, YES
-from series_figura import figure_components
+from motor.ingesta import ingest_paper_folder
+from motor.verificacion.mediciones import OPEN, YES
+from motor.verificacion.series_figura import figure_components
 
 
 PAPER = DATA_ROOT / "prueba_externa_20261209/03_Abbott_2016_GW150914"

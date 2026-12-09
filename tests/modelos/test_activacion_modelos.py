@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from clasificador import ScientificSentenceClassifier
+from motor.ia.clasificador import ScientificSentenceClassifier
 from tests.fixtures import new_paper
 
 from tests.rutas import PROJECT_ROOT as ROOT
@@ -23,7 +23,7 @@ class ModelActivationTests(unittest.TestCase):
         model.classify('We observed a 12% reduction in the measured outcome.',1,1,'Results')
         self.assertEqual(model.inference_calls,1)
 
-    @unittest.skipUnless((ROOT/'modelos_evidencia/crossencoder/model.onnx').is_file(),'Local neural model not installed')
+    @unittest.skipUnless((ROOT/'modelos/recuperacion/crossencoder/model.onnx').is_file(),'Local neural model not installed')
     def test_neural_cli_records_real_calls_without_changing_scientific_decisions(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp);paper=new_paper(folder)
@@ -55,7 +55,9 @@ class ModelActivationTests(unittest.TestCase):
     def test_requested_missing_neural_model_never_silently_runs_as_bm25(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp);(folder/'paper').mkdir()
-            for name in ('ejecutar_jurado.py','modelo_oraciones.npz','modelo_oraciones.json','modelo_jurado.sha256.json'):
+            for name in ('ejecutar_jurado.py','modelos/clasificador/modelo_oraciones.npz',
+                         'modelos/clasificador/modelo_oraciones.json','modelos/clasificador/modelo_jurado.sha256.json'):
+                (folder/name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT/name,folder/name)
             run=subprocess.run([sys.executable,str(folder/'ejecutar_jurado.py'),'--entrada',str(folder/'paper'),
                                 '--salida',str(folder/'out'),'--pistas','crossencoder'],capture_output=True,text=True)
@@ -70,7 +72,7 @@ class ModelActivationTests(unittest.TestCase):
             shutil.copy2(ROOT.parent/launcher.name,launcher)
             binary=folder/'entrega_jurado_final/validacion_entorno/.venv/bin/python';binary.parent.mkdir(parents=True)
             binary.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n');binary.chmod(0o755)
-            for mode,subdir,agent in [('local','mvp final','none'),('ligero','entrega_jurado_final/deslinde','none'),('gemini','mvp final','gemini'),('qwen','mvp final','qwen')]:
+            for mode,subdir,agent in [('local','deslinde','none'),('ligero','entrega_jurado_final/deslinde','none'),('gemini','deslinde','gemini'),('qwen','deslinde','qwen')]:
                 run=subprocess.run(['bash',str(launcher),'--modo',mode,'paper with spaces','output with spaces'],capture_output=True,text=True)
                 self.assertEqual(run.returncode,0,run.stderr);args=run.stdout.splitlines()
                 self.assertIn(str(folder/subdir/'ejecutar_jurado.py'),args)

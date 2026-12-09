@@ -8,8 +8,8 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from coleccion import rubric_verdict
-from recursos_citados import discover_resources
+from motor.coleccion import rubric_verdict
+from motor.recursos_citados import discover_resources
 
 
 class ReleaseBoundaryTests(unittest.TestCase):
@@ -34,7 +34,8 @@ class ReleaseBoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root/"ejecutar_jurado.py").write_bytes((PROJECT_ROOT/"ejecutar_jurado.py").read_bytes())
-            (root/"modelo_jurado.sha256.json").write_text(json.dumps({"modelo_oraciones.json":"wrong"}))
+            (root/"modelos/clasificador").mkdir(parents=True)
+            (root/"modelos/clasificador/modelo_jurado.sha256.json").write_text(json.dumps({"modelo_oraciones.json":"wrong"}))
             (root/"entrada").mkdir()
             run = subprocess.run([sys.executable, str(root/"ejecutar_jurado.py"),"--entrada",str(root/"entrada"),"--salida",str(root/"salida")], capture_output=True,text=True)
             self.assertNotEqual(run.returncode,0)

@@ -10,12 +10,12 @@ from unittest.mock import patch
 import urllib.error
 
 import pandas as pd
-from agente_gemini import action_schema
-from gemini_cliente import GeminiClient, GeminiError
-from deslinde import run_collection_audit
-from integridad_editorial import check_local_corrections
-from ingesta import EvidenceRegistry, TableArtifact
-from recursos_citados import discover_resources
+from motor.ia.agente_gemini import action_schema
+from motor.ia.gemini_cliente import GeminiClient, GeminiError
+from motor.revision import run_collection_audit
+from motor.integridad_editorial import check_local_corrections
+from motor.ingesta import EvidenceRegistry, TableArtifact
+from motor.recursos_citados import discover_resources
 from tests.fixtures import new_paper
 
 SUCCESS={'modelVersion':'test-response-only','usageMetadata':{'promptTokenCount':10,'candidatesTokenCount':3},
@@ -30,7 +30,7 @@ class RetryTests(unittest.TestCase):
     @patch.dict(os.environ,{'GEMINI_API_KEY':'unit-test-value'},clear=True)
     def test_transient_retry_then_success_tracks_all_requests(self):
         client=GeminiClient(max_retries=2)
-        with patch('gemini_cliente.urllib.request.urlopen',side_effect=[http_error(429),io.BytesIO(json.dumps(SUCCESS).encode())]) as net, patch('gemini_cliente.time.sleep') as sleep:
+        with patch('motor.ia.gemini_cliente.urllib.request.urlopen',side_effect=[http_error(429),io.BytesIO(json.dumps(SUCCESS).encode())]) as net, patch('motor.ia.gemini_cliente.time.sleep') as sleep:
             self.assertTrue(client.generate('system',{},action_schema())['proposal']['ok'])
         self.assertEqual(net.call_count,2);sleep.assert_called_once()
         self.assertEqual(client.summary()['requests_attempted'],2)
@@ -41,7 +41,7 @@ class RetryTests(unittest.TestCase):
     def test_exhausted_quota_is_bounded_and_redacted(self):
         client=GeminiClient(max_retries=2)
         error=http_error(429)
-        with patch('gemini_cliente.urllib.request.urlopen',side_effect=error) as net, patch('gemini_cliente.time.sleep'):
+        with patch('motor.ia.gemini_cliente.urllib.request.urlopen',side_effect=error) as net, patch('motor.ia.gemini_cliente.time.sleep'):
             with self.assertRaises(GeminiError) as caught:client.generate('system',{},action_schema())
         self.assertEqual(net.call_count,3)
         self.assertEqual(client.stopped,'http_429')
@@ -52,7 +52,7 @@ class RetryTests(unittest.TestCase):
     def test_auth_error_and_call_cap_do_not_retry(self):
         for code,limit in ((403,12),(429,1)):
             client=GeminiClient(max_retries=2,max_calls=limit)
-            with patch('gemini_cliente.urllib.request.urlopen',side_effect=http_error(code)) as net, patch('gemini_cliente.time.sleep') as sleep:
+            with patch('motor.ia.gemini_cliente.urllib.request.urlopen',side_effect=http_error(code)) as net, patch('motor.ia.gemini_cliente.time.sleep') as sleep:
                 with self.assertRaises(GeminiError):client.generate('system',{},action_schema())
             self.assertEqual(net.call_count,1);sleep.assert_not_called()
 
@@ -65,7 +65,7 @@ class NewFolderTests(unittest.TestCase):
         raw['candidates'][0]['content']['parts'][0]['text']=json.dumps(action('finish',diagnosis='Faltan registros individuales.'))
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);folder=new_paper(root,binomial=True)
-            with patch('gemini_cliente.urllib.request.urlopen',side_effect=lambda *a,**k:io.BytesIO(json.dumps(raw).encode())):
+            with patch('motor.ia.gemini_cliente.urllib.request.urlopen',side_effect=lambda *a,**k:io.BytesIO(json.dumps(raw).encode())):
                 result,_=run_collection_audit(folder,root/'api',agent_config={'max_claims':1})
             meta=result['meta'];usage=meta['per_paper'][folder.name]
             self.assertEqual(meta['agent_review']['claims'][0]['status'],'finished')
@@ -78,7 +78,7 @@ class NewFolderTests(unittest.TestCase):
     def test_new_field_missing_data_key_and_seven_sections(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);folder=new_paper(root)
-            with patch('gemini_cliente.urllib.request.urlopen') as net:
+            with patch('motor.ia.gemini_cliente.urllib.request.urlopen') as net:
                 result,paths=run_collection_audit(folder,root/'out',agent_config={})
             net.assert_not_called()
             self.assertEqual(result['meta']['agent_status'],'skipped_missing_key')
@@ -99,7 +99,7 @@ class NewFolderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);folder=new_paper(root,binomial=True)
             baseline,_=run_collection_audit(folder,root/'local')
-            with patch('gemini_cliente.urllib.request.urlopen',side_effect=http_error(429)) as net, patch('gemini_cliente.time.sleep'):
+            with patch('motor.ia.gemini_cliente.urllib.request.urlopen',side_effect=http_error(429)) as net, patch('motor.ia.gemini_cliente.time.sleep'):
                 result,paths=run_collection_audit(folder,root/'api',agent_config={'max_claims':2})
             self.assertEqual(net.call_count,3)
             self.assertTrue(paths['html'].is_file())

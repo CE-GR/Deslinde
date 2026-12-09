@@ -8,11 +8,11 @@ import unittest
 
 import numpy as np
 
-from lector_adaptado import AdaptedRetriever, approved_default, load_weights
-from pistas_evidencia import add_evidence_leads
-from recuperador_evidencia import features, reading_features
+from motor.ia.lector_adaptado import AdaptedRetriever, approved_default, load_weights
+from motor.ia.pistas_evidencia import add_evidence_leads
+from motor.ia.recuperador_evidencia import features, reading_features
 from tests.fixtures import retrieval_bundle
-from verificador import ClaimAudit
+from motor.verificador import ClaimAudit
 
 
 class ReaderTrainingTests(unittest.TestCase):

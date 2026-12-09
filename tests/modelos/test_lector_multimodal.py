@@ -1,6 +1,6 @@
 import copy
 import unittest
-from lector_multimodal import validate_proposal
+from motor.ia.lector_multimodal import validate_proposal
 
 
 class ReaderGuardsTests(unittest.TestCase):

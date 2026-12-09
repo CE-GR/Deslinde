@@ -3,9 +3,9 @@ from types import SimpleNamespace as NS
 
 import pandas as pd
 
-from ingesta import EvidenceRegistry, PageRecord, TableArtifact
-from mediciones import NO, OPEN, YES
-from parsons_aggregates import (total_idh1_aggregate_components,
+from motor.ingesta import EvidenceRegistry, PageRecord, TableArtifact
+from motor.verificacion.mediciones import NO, OPEN, YES
+from motor.verificacion.parsons_aggregates import (total_idh1_aggregate_components,
                                 COPY_NUMBER_CLAIM, copy_number_main_table_components,
                                 secondary_idh1_binomial_components,
                                 secondary_idh1_pvalue_reproduced)

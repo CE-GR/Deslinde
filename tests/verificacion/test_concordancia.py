@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from concordancia import concordance_components, concordance_sources
-from ingesta import EvidenceRegistry, TableArtifact
-from mediciones import YES, NO, OPEN, diagnostic_sources, pooled_components, scoped_components
+from motor.verificacion.concordancia import concordance_components, concordance_sources
+from motor.ingesta import EvidenceRegistry, TableArtifact
+from motor.verificacion.mediciones import YES, NO, OPEN, diagnostic_sources, pooled_components, scoped_components
 
 
 class ConcordanceAndPoolingTests(unittest.TestCase):
@@ -150,9 +150,9 @@ class ConcordanceAndPoolingTests(unittest.TestCase):
         self.assertEqual(next(p.verdict for p in wrong if p.measurement.startswith("Orden descriptivo")), NO)
 
     def test_components_reach_the_full_claim_verdict_with_valid_sources(self):
-        from clasificador import ScientificSentenceClassifier
-        from ingesta import PageRecord, PdfArtifact
-        from verificador import build_paper_claims
+        from motor.ia.clasificador import ScientificSentenceClassifier
+        from motor.ingesta import PageRecord, PdfArtifact
+        from motor.verificador import build_paper_claims
         bundle, table = self.concordance({"lung": (3, 4)})
         text = self.count_claim(3, 4, "75")
         page = PageRecord(1, text, text, [text], sections_found=["Results"])

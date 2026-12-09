@@ -1,5 +1,5 @@
 import unittest
-from contrato_binomial import review_spec
+from motor.verificacion.contrato_binomial import review_spec
 
 
 def proposal(text,k,n,p,a):
