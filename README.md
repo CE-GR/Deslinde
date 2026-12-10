@@ -74,6 +74,8 @@ Run `sha256sum -c SHA256SUMS` to check the tracked file manifest. Model and data
 
 ## Development results
 
+One recorded run on the development workstation reviewed all five starter papers in **108.6 seconds** (21.7 seconds per paper on average) with **USD 0 in API charges**. It used the local classifier and Cross-Encoder on CPU with `--retriever crossencoder --agent none`. This timing includes report generation. Electricity and hardware costs were outside the estimate.
+
 | Collection | Papers | Claims | Verified | Contradicted | Cannot be assessed |
 |---|---:|---:|---:|---:|---:|
 | Hackathon starter collection | 5 | 73 | 18 | 1 | 54 |
@@ -82,5 +84,11 @@ Run `sha256sum -c SHA256SUMS` to check the tracked file manifest. Model and data
 | **Total** | **9** | **128** | **41** | **3** | **84** |
 
 All 324 technical tests in v16.2 passed in the development workspace with its test files available. Two runs of the five starter papers produced identical verdicts, components, and citations for all 73 claims. These figures measure verification coverage. Scientific accuracy requires independent adjudication.
+
+### Documented failure in CancerSEEK
+
+An earlier version incorrectly marked a claim about median sensitivity **Verified**. The verifier reproduced the median and accepted a binomial test from the supplement for the same claim. That test evaluated overall classification accuracy across participants, while the claim concerned median sensitivity across cancer types.
+
+The current verifier checks which quantity the test evaluates. It retains the median calculated from eight cancer types in Table S4 (`A3:M1824`), **70.47%** rounded to **70%**. The supplement describes its accuracy test on page 7. The dossier marks the full claim **Cannot be assessed** because the available test does not establish significance for the median.
 
 The source package includes the v16 engine, NumPy classifier, ONNX retrievers, and English OCR data. Papers and evaluation datasets are supplied separately. Optional large Qwen weights are not bundled. See [English release validation](docs/ENGLISH_RELEASE.md) for checks performed on this update.
