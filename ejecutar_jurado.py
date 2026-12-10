@@ -13,15 +13,25 @@ import time
 
 def main():
     parser = argparse.ArgumentParser(description="Deslinde: local scientific review with frozen weights and official verdict labels.")
-    parser.add_argument('--input', '--entrada', dest='entrada', metavar='PATH', type=Path, required=True, help="A paper or collection folder in the competition format.")
-    parser.add_argument('--output', '--salida', dest='salida', metavar='PATH', type=Path, default=Path("output/jurado"))
-    parser.add_argument('--retriever', '--pistas', dest='pistas', choices=["none", "bm25", "minilm", "crossencoder"], default="crossencoder", help="Local retrieval for unresolved claims; does not decide verdicts. Defaults to Cross-Encoder.")
-    parser.add_argument('--agent', '--agente', dest='agente', choices=['auto','none','gemini','qwen'], default='auto', help='Auto uses Gemini only when GEMINI_API_KEY is set. None selects local mode.')
-    parser.add_argument('--gemini-model', '--gemini-modelo', dest='gemini_modelo', metavar='MODEL', default=None)
-    parser.add_argument('--agent-max-claims', '--agente-max-reclamos', dest='agente_max_reclamos', metavar='N', type=int, default=5)
-    parser.add_argument('--agent-max-calls', '--agente-max-llamadas', dest='agente_max_llamadas', metavar='N', type=int, default=12)
-    parser.add_argument('--agent-budget-usd', '--agente-presupuesto-usd', dest='agente_presupuesto_usd', metavar='USD', type=float, default=1.0)
-    args = parser.parse_args()
+    parser.add_argument('--input', dest='entrada', metavar='PATH', type=Path, required=True, help="A paper or collection folder in the competition format.")
+    parser.add_argument('--output', dest='salida', metavar='PATH', type=Path, default=Path("output/jurado"))
+    parser.add_argument('--retriever', dest='pistas', choices=["none", "bm25", "minilm", "crossencoder"], default="crossencoder", help="Local retrieval for unresolved claims; does not decide verdicts. Defaults to Cross-Encoder.")
+    parser.add_argument('--agent', dest='agente', choices=['auto','none','gemini','qwen'], default='auto', help='Auto uses Gemini only when GEMINI_API_KEY is set. None selects local mode.')
+    parser.add_argument('--gemini-model', dest='gemini_modelo', metavar='MODEL', default=None)
+    parser.add_argument('--agent-max-claims', dest='agente_max_reclamos', metavar='N', type=int, default=5)
+    parser.add_argument('--agent-max-calls', dest='agente_max_llamadas', metavar='N', type=int, default=12)
+    parser.add_argument('--agent-budget-usd', dest='agente_presupuesto_usd', metavar='USD', type=float, default=1.0)
+    legacy_flags = {
+        "--entrada":"--input", "--salida":"--output", "--pistas":"--retriever",
+        "--agente":"--agent", "--gemini-modelo":"--gemini-model",
+        "--agente-max-reclamos":"--agent-max-claims", "--agente-max-llamadas":"--agent-max-calls",
+        "--agente-presupuesto-usd":"--agent-budget-usd",
+    }
+    normalized = []
+    for token in sys.argv[1:]:
+        flag, sep, value = token.partition("=")
+        normalized.append(legacy_flags.get(flag, flag) + (sep + value if sep else ""))
+    args = parser.parse_args(normalized)
     if not 1 <= args.agente_max_reclamos <= 1000 or args.agente_max_llamadas < 1 or args.agente_presupuesto_usd <= 0:
         parser.error('Claim, call, and budget limits must be positive; maximum 1,000 claims.')
     root = Path(__file__).resolve().parent
@@ -112,4 +122,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        sys.exit(f"Deslinde error: {exc}")
+        from motor.english import english_text
+        sys.exit(f"Deslinde error: {english_text(str(exc))}")
