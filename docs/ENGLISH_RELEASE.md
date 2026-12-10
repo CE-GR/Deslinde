@@ -2,9 +2,16 @@
 
 This update translates the public website, README, model/source documentation, Gemini guide, CLI help and status messages, and the report viewer. Generated report narratives use an English presentation catalog after the verifier has completed its decisions.
 
+## v16.3.2 language patch
+
+- Translated remaining mixed-language metric labels and nested diagnostic details in Markdown, JSON, and HTML reports.
+- Translated CLI error messages and removed legacy Spanish flag names from command help. Legacy flags still work for existing scripts.
+- Regenerated the starter, external-paper, and Fisher example reports. Their claim counts, verdicts, citations, components, and numerical calculation values match the preceding release.
+- No scientific verification rules or model weights changed.
+
 ## Compatibility and evidence
 
-- `review.py` accepts English flags. `ejecutar_jurado.py` and the original Spanish flags remain supported.
+- `review.py` accepts English flags. Legacy command aliases remain supported for backward compatibility.
 - Internal verification objects and legacy JSON verdict fields are preserved. The official `rubric_verdict` values remain `Verified`, `Contradicted`, and `Cannot be assessed`.
 - Original claims, quotations, excerpts, source paths, table columns, evidence citations, and model weights retain their original content.
 - The presentation layer does not calculate results, select evidence, modify verdicts, or send data to a translation API.
@@ -16,7 +23,7 @@ The React/Vite/GSAP source is included in `website/`. It uses the original Desli
 
 Production website: https://deslinde-science.pages.dev/
 
-## Validation
+## v16.3.1 validation record
 
 - Full suite: **328 tests passed** (102.847 seconds on the development workstation).
 - The four English-presentation tests also passed again after final wording refinements.

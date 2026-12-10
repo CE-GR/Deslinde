@@ -16,14 +16,14 @@ python3 -m venv .venv
 
 Each paper folder contains `paper.pdf` and may include `README.md`, `data/`, and `supplements/`. You can also pass a collection of paper folders. Outputs include `index.html`, per-paper dossiers, `collection_report.json`, and a run receipt. The command runs the included NumPy classifier and ONNX retriever on CPU, with USD 0 in API charges. Local electricity and hardware costs are not priced.
 
-The public interface and documentation are in English. Existing module names, model filenames, Spanish CLI aliases, and legacy JSON verdict fields remain compatible with earlier runs. The `rubric_verdict` field contains the official English verdict. Original paper quotations, source filenames, and evidence locators are preserved verbatim.
+The public interface and documentation are in English. Existing module names, model filenames, legacy command-line aliases, and JSON verdict fields remain compatible with earlier runs. The `rubric_verdict` field contains the official English verdict. Original paper quotations, source filenames, and evidence locators are preserved verbatim.
 
 ## Project structure
 
 | Path | Contents |
 |---|---|
 | `review.py` | English entry point for a paper or collection. |
-| `ejecutar_jurado.py` | Compatible judging entry point; accepts English and original flags. |
+| `ejecutar_jurado.py` | Compatible judging entry point; accepts English and legacy flags. |
 | `motor/` | Ingestion, per-paper review, diagnostics, and collection synthesis. |
 | `motor/verificacion/` | Statistical calculations and rules linking results to complete claims. |
 | `motor/ia/` | Classifier, passage retrieval, and optional agents. |

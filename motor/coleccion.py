@@ -4,7 +4,7 @@ Cruza huellas SHA-256 de archivos, intersección de identificadores de muestras/
 huellas numéricas y cohortes reconocidas. No infiere relaciones biológicas por coincidencias
 de genes; valida las citas generadas contra EvidenceRegistry."""
 from __future__ import annotations
-from motor.english import english_presentation
+from motor.english import english_presentation, english_text
 
 import hashlib
 import itertools
@@ -293,13 +293,17 @@ def rubric_verdict(value: str) -> str:
 
 
 def review_payload(review: PaperReview) -> dict[str, Any]:
-    payload = asdict(english_presentation(review))
+    # Convert the outer dataclasses first, then translate the full plain-data
+    # tree. Nested trace and diagnosis dictionaries must receive the same pass.
+    payload = english_presentation(asdict(review))
     payload['verdict_schema'] = {'official_field':'rubric_verdict','legacy_field':'verdict','mapping':RUBRIC_VERDICTS}
     for claim in payload["claims"]:
         claim["rubric_verdict"] = rubric_verdict(claim["verdict"])
         for component in claim.get("components", []):
+            component["measurement"] = english_text(component.get("measurement", ""))
+            component["calculation"] = english_text(component.get("calculation", ""))
             component["rubric_verdict"] = rubric_verdict(component["verdict"])
-    return payload
+    return english_presentation(payload)
 
 
 def format_dossier_markdown(review: PaperReview, file_hashes: dict[str, str] | None = None) -> str:
@@ -334,7 +338,7 @@ def format_dossier_markdown(review: PaperReview, file_hashes: dict[str, str] | N
                 lines.append('  Recorded operators: '+', '.join(f"{s['operator']}={s['status']}" for s in steps)+'.')
             lines.append(f"  Complete record: `{review.paper_id}_dossier.json`, claim {cl.number}, fields `diagnosis` and `execution_trace`.")
         for part in cl.components:
-            lines.append(f"  - **{part.measurement}** · {rubric_verdict(part.verdict)}. {part.calculation} {' '.join(part.citations)}")
+            lines.append(f"  - **{english_text(part.measurement)}** · {rubric_verdict(part.verdict)}. {english_text(part.calculation)} {' '.join(part.citations)}")
         lines.append(f"  *Sources:* {cites_str}")
         if cl.agent_audit:
             agent = cl.agent_audit

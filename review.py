@@ -7,4 +7,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        sys.exit(f"Deslinde error: {exc}")
+        from motor.english import english_text
+        sys.exit(f"Deslinde error: {english_text(str(exc))}")

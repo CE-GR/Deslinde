@@ -163,22 +163,34 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Deslinde: review scientific collections offline, recalculate results, and produce traceable dossiers."
     )
-    parser.add_argument('--collection', '--coleccion', dest='coleccion', metavar='PATH', type=Path, help="A collection directory or an individual paper folder.")
-    parser.add_argument('--output', '--salida', dest='salida', metavar='PATH', type=Path, default=RAIZ / "output", help="Output directory for dossiers and reports.")
-    parser.add_argument('--model', '--modelo', dest='modelo', metavar='MODEL', default=None, help="Optional local Ollama model (e.g. qwen2.5:1.5b) for sentence selection.")
-    parser.add_argument('--require-ollama', '--ia', dest='ia', action="store_true", help="Require local Ollama to be running with --model.")
-    parser.add_argument('--no-llm', '--sin-ia', dest='sin_ia', action="store_true", help="Use the lightweight CPU classifier and deterministic verifier without an LLM.")
+    parser.add_argument('--collection', dest='coleccion', metavar='PATH', type=Path, help="A collection directory or an individual paper folder.")
+    parser.add_argument('--output', dest='salida', metavar='PATH', type=Path, default=RAIZ / "output", help="Output directory for dossiers and reports.")
+    parser.add_argument('--model', dest='modelo', metavar='MODEL', default=None, help="Optional local Ollama model (e.g. qwen2.5:1.5b) for sentence selection.")
+    parser.add_argument('--require-ollama', dest='ia', action="store_true", help="Require local Ollama to be running with --model.")
+    parser.add_argument('--no-llm', dest='sin_ia', action="store_true", help="Use the lightweight CPU classifier and deterministic verifier without an LLM.")
     parser.add_argument("--json", action="store_true", help="Print the JSON summary to stdout.")
-    parser.add_argument('--agent', '--agente', dest='agente', choices=["auto", "none", "gemini"], default="auto", help="Auto enables Gemini only with GEMINI_API_KEY; otherwise stays local.")
-    parser.add_argument('--gemini-model', '--gemini-modelo', dest='gemini_modelo', metavar='MODEL', default=None, help="Gemini model; defaults to GEMINI_MODEL or gemini-3-flash-preview.")
-    parser.add_argument('--agent-max-claims', '--agente-max-reclamos', dest='agente_max_reclamos', metavar='N', type=int, default=5)
-    parser.add_argument('--agent-max-steps', '--agente-max-pasos', dest='agente_max_pasos', metavar='N', type=int, default=4)
-    parser.add_argument('--agent-max-calls', '--agente-max-llamadas', dest='agente_max_llamadas', metavar='N', type=int, default=12)
-    parser.add_argument('--agent-budget-usd', '--agente-presupuesto-usd', dest='agente_presupuesto_usd', metavar='USD', type=float, default=1.0, help="Local limit based on estimated prices; does not configure provider billing.")
-    parser.add_argument('--agent-claim', '--agente-reclamo', dest='agente_reclamo', metavar='PAPER_ID:NUMBER', action="append", default=[], help="Exact paper_id:number; repeatable for a fixed pilot.")
-    parser.add_argument('--retriever', '--recuperador', dest='recuperador', choices=["auto", "none", "bm25", "minilm", "crossencoder", "hybrid", "qasper"], default="auto",
+    parser.add_argument('--agent', dest='agente', choices=["auto", "none", "gemini"], default="auto", help="Auto enables Gemini only with GEMINI_API_KEY; otherwise stays local.")
+    parser.add_argument('--gemini-model', dest='gemini_modelo', metavar='MODEL', default=None, help="Gemini model; defaults to GEMINI_MODEL or gemini-3-flash-preview.")
+    parser.add_argument('--agent-max-claims', dest='agente_max_reclamos', metavar='N', type=int, default=5)
+    parser.add_argument('--agent-max-steps', dest='agente_max_pasos', metavar='N', type=int, default=4)
+    parser.add_argument('--agent-max-calls', dest='agente_max_llamadas', metavar='N', type=int, default=12)
+    parser.add_argument('--agent-budget-usd', dest='agente_presupuesto_usd', metavar='USD', type=float, default=1.0, help="Local limit based on estimated prices; does not configure provider billing.")
+    parser.add_argument('--agent-claim', dest='agente_reclamo', metavar='PAPER_ID:NUMBER', action="append", default=[], help="Exact paper_id:number; repeatable for a fixed pilot.")
+    parser.add_argument('--retriever', dest='recuperador', choices=["auto", "none", "bm25", "minilm", "crossencoder", "hybrid", "qasper"], default="auto",
                         help="Local leads without changing verdicts. Auto uses QASPER only after approval; otherwise the installed Cross-Encoder or BM25. None disables retrieval.")
-    args = parser.parse_args()
+    legacy_flags = {
+        "--coleccion":"--collection", "--salida":"--output", "--modelo":"--model",
+        "--ia":"--require-ollama", "--sin-ia":"--no-llm", "--agente":"--agent",
+        "--gemini-modelo":"--gemini-model", "--agente-max-reclamos":"--agent-max-claims",
+        "--agente-max-pasos":"--agent-max-steps", "--agente-max-llamadas":"--agent-max-calls",
+        "--agente-presupuesto-usd":"--agent-budget-usd", "--agente-reclamo":"--agent-claim",
+        "--recuperador":"--retriever",
+    }
+    normalized = []
+    for token in sys.argv[1:]:
+        flag, sep, value = token.partition("=")
+        normalized.append(legacy_flags.get(flag, flag) + (sep + value if sep else ""))
+    args = parser.parse_args(normalized)
 
     if args.coleccion:
         model_opt = None if args.sin_ia else args.modelo
@@ -226,4 +238,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        sys.exit(f"Deslinde error Final: {exc}")
+        from motor.english import english_text
+        sys.exit(f"Deslinde error: {english_text(str(exc))}")

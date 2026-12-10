@@ -138,10 +138,10 @@ def qwen_server(out_dir):
             (model_dir/e['name'], e['sha256']) for e in manifest['files'] if e['name'].endswith('.gguf')]:
         with path.open('rb') as stream:
             if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
-                raise RuntimeError('Qwen: archivo modificado: '+path.name)
+                raise RuntimeError('Qwen: modified file: '+path.name)
     with socket.socket() as probe:
         if probe.connect_ex(('127.0.0.1', PORT)) == 0:
-            raise RuntimeError(f'Qwen: puerto {PORT} ocupado; no se reutiliza un servidor de identidad desconocida.')
+            raise RuntimeError(f'Qwen: port {PORT} is occupied; refusing to reuse a server with unknown identity.')
     directory = Path(out_dir)
     directory.mkdir(parents=True, exist_ok=True)
     process = None
@@ -152,7 +152,7 @@ def qwen_server(out_dir):
                                         '--port', str(PORT)], stdout=log, stderr=subprocess.STDOUT)
             while time.monotonic()-started < 150:
                 if process.poll() is not None:
-                    raise RuntimeError('Qwen no arrancó; consulta qwen_servidor.log (memoria/runtime).')
+                    raise RuntimeError('Qwen failed to start; see qwen_servidor.log (memory/runtime).')
                 try:
                     with urllib.request.urlopen(BASE+'/health', timeout=2) as response:
                         ready = json.load(response).get('status') == 'ok'
@@ -167,7 +167,7 @@ def qwen_server(out_dir):
                 if int(time.monotonic()-started) % 10 == 0:
                     print('Qwen: loading the model…', flush=True)
                 time.sleep(1)
-            raise RuntimeError('Qwen excedió el tiempo de arranque; consulta qwen_servidor.log.')
+            raise RuntimeError('Qwen startup timed out; see qwen_servidor.log.')
         finally:
             if process is not None and process.poll() is None:
                 process.terminate()
