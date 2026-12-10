@@ -24,7 +24,7 @@ class ReviewerBenchmarkTests(unittest.TestCase):
     def test_changed_sentence_with_same_id_rejected(self):
         args = self.fixture()
         args[0][0]["claim_text"] = "A different claim from another run."
-        with self.assertRaisesRegex(ValueError, "incompatible"):
+        with self.assertRaisesRegex(ValueError, "Incompatible run"):
             validate(*args)
 
     def test_duplicate_missing_and_invalid_predictions_rejected(self):
@@ -49,7 +49,7 @@ class ReviewerBenchmarkTests(unittest.TestCase):
     def test_evidence_and_label_must_agree(self):
         args = self.fixture()
         args[4][0]["adjudicated_verdict"] = "Contradicho"
-        with self.assertRaisesRegex(ValueError, "discrepan"):
+        with self.assertRaisesRegex(ValueError, "Evidence and label disagree"):
             validate(*args)
 
     def test_inventory_unit_is_distinct_from_claim_unit(self):

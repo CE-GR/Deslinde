@@ -28,6 +28,10 @@ This update translates the public website, README, model/source documentation, G
 - Updated all Python imports, runtime provenance paths, metadata references, launcher docs, and model manifests. Retained the official paper evidence paths and source quotations verbatim.
 - The public CLI, model folders, source modules, test paths, model assets, and Git commit subjects now use English names.
 
+## v16.3.6 benchmark utility interface
+
+- Translated the optional reviewer-kit evaluator's CLI, errors, HTML report, and output filenames to English. Original input labels and supplied evidence files remain intact.
+
 ## Compatibility and evidence
 
 - `review.py` accepts English flags. Legacy command aliases remain supported for backward compatibility.
