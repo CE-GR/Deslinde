@@ -2,6 +2,8 @@
 
 The presentation website for [Deslinde](https://github.com/CE-GR/Deslinde), built with React, Vite, and GSAP. It explains the scientific review pipeline with an animated synthetic example, development results, and links to the Python engine.
 
+The homepage includes an accessible, user-controlled 90-second product walkthrough at `public/assets/deslinde-walkthrough.mp4`. The compressed H.264 video is 720p and about 2.8 MB. The Kaggle Writeup media gallery requires videos hosted on YouTube; this Cloudflare Pages copy is for the project website.
+
 **Live website:** https://deslinde-science.pages.dev/
 
 ## Local development

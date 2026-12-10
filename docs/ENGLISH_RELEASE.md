@@ -38,6 +38,12 @@ This update translates the public website, README, model/source documentation, G
 - Added `--check`, setup documentation, and runtime-manifest compatibility for fresh installations and the earlier workstation layout. Qwen remains opt-in; the normal review command does not download or start it.
 - The local Qwen installation was checked against the pinned revision and file hashes. The full test suite was not run for this optional setup addition.
 
+## Website walkthrough video
+
+- Added the participant's 90-second product walkthrough to the English website with native playback controls, responsive layout, and a poster frame.
+- Re-encoded the source to H.264 at 720p and 30 fps (about 2.8 MB) for faster playback. The original video remains outside the repository.
+- This website-hosted MP4 is separate from the Kaggle Writeup media gallery, which requires YouTube-hosted videos.
+
 ## Compatibility and evidence
 
 - `review.py` accepts English flags. Legacy command aliases remain supported for backward compatibility.
