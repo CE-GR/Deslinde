@@ -2,7 +2,7 @@
 """Interfaz de línea de comandos de Deslinde."""
 import sys
 
-from motor.revision import execution_provenance, main, run_collection_audit
+from engine.revision import execution_provenance, main, run_collection_audit
 
 if __name__ == "__main__":
     try:

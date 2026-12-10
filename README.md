@@ -10,13 +10,13 @@ The tested environment uses Linux, Python 3.14, Poppler (`pdftotext` and `pdftop
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt -r requirements-recuperador.txt
+.venv/bin/python -m pip install -r requirements.txt -r requirements-retrieval.txt
 .venv/bin/python review.py --input "/path/to/paper_or_collection" --output "/path/to/new_output" --retriever crossencoder --agent none
 ```
 
 Each paper folder contains `paper.pdf` and may include `README.md`, `data/`, and `supplements/`. You can also pass a collection of paper folders. Outputs include `index.html`, per-paper dossiers, `collection_report.json`, and a run receipt. The command runs the included NumPy classifier and ONNX retriever on CPU, with USD 0 in API charges. Local electricity and hardware costs are not priced.
 
-The public interface and documentation are in English. Existing module names, model filenames, legacy command-line aliases, and JSON verdict fields remain compatible with earlier runs. The `rubric_verdict` field contains the official English verdict. Original paper quotations, source filenames, and evidence locators are preserved verbatim.
+The public interface and documentation are in English. Legacy command-line aliases and JSON verdict fields remain compatible with earlier runs. The `rubric_verdict` field contains the official English verdict. Original paper quotations, source filenames, and evidence locators are preserved verbatim.
 
 ## Project structure
 
@@ -24,12 +24,12 @@ The public interface and documentation are in English. Existing module names, mo
 |---|---|
 | `review.py` | English entry point for a paper or collection. |
 | `ejecutar_jurado.py` | Compatible judging entry point; accepts English and legacy flags. |
-| `motor/` | Ingestion, per-paper review, diagnostics, and collection synthesis. |
-| `motor/verificacion/` | Statistical calculations and rules linking results to complete claims. |
-| `motor/ia/` | Classifier, passage retrieval, and optional agents. |
-| `modelos/` | Classifier weights, ONNX retrievers, English OCR data, and provenance manifests. |
-| `plantillas/` | HTML report viewer. |
-| `herramientas/` | Review evaluation and optional Qwen startup utilities. |
+| `engine/` | Ingestion, per-paper review, diagnostics, and collection synthesis. |
+| `engine/verification/` | Statistical calculations and rules linking results to complete claims. |
+| `engine/ai/` | Classifier, passage retrieval, and optional agents. |
+| `models/` | Classifier weights, ONNX retrievers, English OCR data, and provenance manifests. |
+| `templates/` | HTML report viewer. |
+| `tools/` | Review evaluation and optional Qwen startup utilities. |
 | `tests/` | Verification, paper, model, and integration tests. |
 | `docs/`, `licenses/` | Technical documentation, provenance, and third-party licenses. |
 | `website/` | React/Vite source for the public presentation website. |
@@ -53,15 +53,15 @@ From the repository root, use the same Python environment:
 
 | Directory | Coverage |
 |---|---|
-| `tests/verificacion/` | Calculations, evidence validation, and verdict rules. |
-| `tests/articulos/` | Results using the original files of specific papers. |
-| `tests/modelos/` | Classifier, retrieval, readers, and agents. |
-| `tests/integracion/` | Judging workflow, dossiers, diagnostics, and packaging. |
+| `tests/verification/` | Calculations, evidence validation, and verdict rules. |
+| `tests/papers/` | Results using the original files of specific papers. |
+| `tests/models/` | Classifier, retrieval, readers, and agents. |
+| `tests/integration/` | Judging workflow, dossiers, diagnostics, and packaging. |
 
-To run one group, replace `-s tests` with, for example, `-s tests/modelos`. To check the synthetic Verified contract alone:
+To run one group, replace `-s tests` with, for example, `-s tests/models`. To check the synthetic Verified contract alone:
 
 ```bash
-.venv/bin/python -m unittest tests.verificacion.test_contrato_verified.VerificationContractTests -v
+.venv/bin/python -m unittest tests.verification.test_contrato_verified.VerificationContractTests -v
 ```
 
 Tests look for papers under `../Data/`. If your complete collections are elsewhere, set `DESLINDE_TEST_DATA` to the directory containing `AI_Robotix_Hackathon_Papers/`, `prueba_externa_20261209/`, and `reserva_fisher_20261209/`. In a standalone clone, unittest reports tests skipped because papers, optional models, or local launchers are unavailable. When you explicitly configure the data directory, a missing required collection is reported as an error.

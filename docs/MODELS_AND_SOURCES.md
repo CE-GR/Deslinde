@@ -10,11 +10,11 @@
 | Verification | Included Python modules, NumPy, and SciPy | Repeat implemented calculations and check conditions. |
 | Optional API provider | Google Gemini API, `gemini-3-flash-preview` | Bounded agent enabled with `GEMINI_API_KEY`; requested model and returned version are recorded per run. |
 
-Classifier weights occupy 857,359 bytes. `modelos/clasificador/modelo_jurado.sha256.json` pins their hashes together with metadata. `telemetria.json` records the exact Python and library versions used. The judging command checks model hashes before execution.
+Classifier weights occupy 857,359 bytes. `models/classifier/modelo_jurado.sha256.json` pins their hashes together with metadata. `telemetria.json` records the exact Python and library versions used. The judging command checks model hashes before execution.
 
 ## Classifier training
 
-PubMed 20k RCT contributed 179,790 training sentences and CSAbstruct 7,860: 187,650 in total, plus 144 synthetic editorial-text anchors. Development compared logistic regression with an MLP; the distributed weights belong to logistic regression. Search metadata, splits, and results are in `modelos/clasificador/modelo_oraciones.json`; training code is in `motor/ia/entrenar_clasificador.py`.
+PubMed 20k RCT contributed 179,790 training sentences and CSAbstruct 7,860: 187,650 in total, plus 144 synthetic editorial-text anchors. Development compared logistic regression with an MLP; the distributed weights belong to logistic regression. Search metadata, splits, and results are in `models/classifier/modelo_oraciones.json`; training code is in `engine/ai/entrenar_clasificador.py`.
 
 Official test results influenced later iterations. Consequently, stored classification metrics are exploratory. Finding-identification F1 does not measure scientific-verdict accuracy. Lexical contamination screening cannot detect all paraphrases or contamination in pretrained models.
 
@@ -47,7 +47,7 @@ Development assistance included AI coding tools (Codex/OpenAI and material suppl
 
 ## API pilot on December 8, 2026
 
-Google `gemini-3-flash-preview` ran on three unresolved claims without adding fully verified claims. `gemini-3.1-pro-preview` returned HTTP 429 with zero quota and produced no scientific review. No new weights were trained. Additional configurable models listed in `motor/ia/gemini_cliente.py` are not considered evaluated merely because they are enumerated.
+Google `gemini-3-flash-preview` ran on three unresolved claims without adding fully verified claims. `gemini-3.1-pro-preview` returned HTTP 429 with zero quota and produced no scientific review. No new weights were trained. Additional configurable models listed in `engine/ai/gemini_cliente.py` are not considered evaluated merely because they are enumerated.
 
 ## Local activation
 
@@ -57,4 +57,4 @@ The experimental visual reader remains separate from the agent, which works with
 
 ## OCR for scanned pages
 
-The reader uses Poppler and Tesseract. If system English data is unavailable, low-text pages can use the bundled `eng.traineddata` from tessdata_fast under Apache-2.0, revision `87416418657359cb625c412a48b6e1d6d41c29bd`. The weight, license, and hash are in `modelos/ocr/`. Text extraction runs on CPU. [Model source](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd).
+The reader uses Poppler and Tesseract. If system English data is unavailable, low-text pages can use the bundled `eng.traineddata` from tessdata_fast under Apache-2.0, revision `87416418657359cb625c412a48b6e1d6d41c29bd`. The weight, license, and hash are in `models/ocr/`. Text extraction runs on CPU. [Model source](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd).

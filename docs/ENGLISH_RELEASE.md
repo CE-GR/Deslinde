@@ -9,6 +9,13 @@ This update translates the public website, README, model/source documentation, G
 - Regenerated the starter, external-paper, and Fisher example reports. Their claim counts, verdicts, citations, components, and numerical calculation values match the preceding release.
 - No scientific verification rules or model weights changed.
 
+## v16.3.3 repository naming
+
+- Renamed the repository's Spanish directory names to English: `engine/`, `models/`, `templates/`, and `tools/`.
+- Renamed nested directories to `ai/`, `verification/`, `classifier/`, `retrieval/`, and English test groups.
+- Renamed the optional dependency file to `requirements-retrieval.txt` and updated imports, model paths, test paths, and documentation.
+- Kept model weights, scientific logic, source quotations, and CLI behavior unchanged.
+
 ## Compatibility and evidence
 
 - `review.py` accepts English flags. Legacy command aliases remain supported for backward compatibility.

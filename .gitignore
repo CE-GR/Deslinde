@@ -7,7 +7,7 @@ resultados/
 output/
 
 # Optional weights and runtimes installed per workstation.
-/modelos/qwen
+/models/qwen
 
 # Website dependencies and production artifacts.
 website/node_modules/
