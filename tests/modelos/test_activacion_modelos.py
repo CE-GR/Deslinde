@@ -48,7 +48,7 @@ class ModelActivationTests(unittest.TestCase):
                     self.assertGreater(activity['onnx_batches'],0)
                     self.assertGreater(activity['sequences_scored'],0)
                     self.assertGreater(activity['input_tokens'],0)
-                    self.assertIn('tokens locales',run.stdout)
+                    self.assertIn('local tokens',run.stdout)
                 else:self.assertEqual(receipt['models']['retrieval'],{})
             self.assertEqual(*reports)
 
@@ -62,7 +62,7 @@ class ModelActivationTests(unittest.TestCase):
             run=subprocess.run([sys.executable,str(folder/'ejecutar_jurado.py'),'--entrada',str(folder/'paper'),
                                 '--salida',str(folder/'out'),'--pistas','crossencoder'],capture_output=True,text=True)
             self.assertNotEqual(run.returncode,0)
-            self.assertIn('modelos locales',run.stderr)
+            self.assertIn('local model manifest',run.stderr)
             self.assertFalse((folder/'out').exists())
 
     @unittest.skipUnless((ROOT.parent/'ejecutar_deslinde.sh').is_file(),'Workspace launcher not distributed here')

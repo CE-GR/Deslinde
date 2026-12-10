@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deslinde Final · Dossiers de Revisión Científica</title>
+<title>Deslinde Final · Scientific review dossiers</title>
 <style>
 :root{
   --bg:#f4f4ee;--paper:#fffef9;--ink:#162b28;--muted:#52665e;--line:#cbd4c8;
@@ -60,7 +60,7 @@ th{background:#eaefe7;font-weight:650}
 <body>
 <header>
   <div>
-    <span class="brand"><b>◧</b> Deslinde Final <small>Revisión Offline Reproducible</small></span>
+    <span class="brand"><b>◧</b> Deslinde Final <small>Reproducible offline review</small></span>
     <span class="telemetry" id="telemetry"></span>
   </div>
 </header>
@@ -82,10 +82,10 @@ const el = (tag, txt, cls) => {
   return n;
 };
 
-$('main-title').textContent = `Revisión Científica: ${meta.collection_name || 'Colección'}`;
-$('subtitle').textContent = `${reviews.length} dosieres · Referencias cotejadas con archivos locales · Sin búsqueda web`;
-const apiCostLabel = meta.agent_review?.requests_attempted && meta.agent_review.provider !== 'local llama.cpp' ? `estimado $${(meta.api_cost_estimate_usd || 0).toFixed(6)} USD; factura desconocida` : '$0.00 USD';
-$('telemetry').textContent = `Tiempo: ${(meta.elapsed_seconds || 0).toFixed(2)} s · Coste API: ${apiCostLabel} · Modo: ${meta.mode || 'cpu-classifier'}`;
+$('main-title').textContent = `Scientific review: ${meta.collection_name || 'Collection'}`;
+$('subtitle').textContent = `${reviews.length} dossiers · References checked against local files · No web search`;
+const apiCostLabel = meta.agent_review?.requests_attempted && meta.agent_review.provider !== 'local llama.cpp' ? `estimated $${(meta.api_cost_estimate_usd || 0).toFixed(6)} USD; billing unknown` : '$0.00 USD';
+$('telemetry').textContent = `Time: ${(meta.elapsed_seconds || 0).toFixed(2)} s · API cost: ${apiCostLabel} · Mode: ${meta.mode || 'cpu-classifier'}`;
 
 function verdictClass(v) {
   if (v === 'Verificado') return 'v-sup';
@@ -108,7 +108,7 @@ let activeTab = 'collection';
 function renderTabs() {
   const bar = $('tabs');
   bar.replaceChildren();
-  const btnAll = el('button', 'Resumen de la Colección', 'tab');
+  const btnAll = el('button', 'Collection summary', 'tab');
   btnAll.setAttribute('aria-selected', String(activeTab === 'collection'));
   btnAll.onclick = () => { activeTab = 'collection'; render(); };
   bar.append(btnAll);
@@ -123,11 +123,11 @@ function renderTabs() {
 }
 
 function renderCollectionView(view) {
-  view.append(el('h2', 'Síntesis Transversal de la Colección'));
+  view.append(el('h2', 'Cross-paper collection synthesis'));
   const kpis = el('div', null, 'kpis');
   const vt = syn.verdict_totals || {};
   [
-    [reviews.length, 'Dosieres generados'],
+    [reviews.length, 'Dossiers generated'],
     [vt['Verificado'] || 0, 'Verified'],
     [vt['Contradicho'] || 0, 'Contradicted'],
     [vt['No se puede evaluar'] || 0, 'Cannot be assessed'],
@@ -139,42 +139,42 @@ function renderCollectionView(view) {
   view.append(kpis);
   if (meta.classifier_activity) {
     const activity=el('div',null,'sec-block');
-    activity.append(el('h2','Modelos ejecutados en esta corrida'));
+    activity.append(el('h2','Models executed in this run'));
     const list=el('ul');
     const classifier=meta.classifier_activity;
-    list.append(el('li',`${classifier.model} · ${classifier.inference_calls} inferencias · CPU local.`));
+    list.append(el('li',`${classifier.model} · ${classifier.inference_calls} inferences · local CPU.`));
     const neural=(meta.evidence_retrieval || {}).neural_inference || {};
-    Object.values(neural).forEach(m => list.append(el('li',`${m.model} · ${m.sequences_scored} secuencias, ${m.onnx_batches} lotes y ${m.input_tokens} tokens locales · ${m.used ? 'ejecutado' : 'cargado sin inferencias'}.`)));
-    if (!Object.keys(neural).length) list.append(el('li','No se ejecutó un modelo neuronal de recuperación.'));
+    Object.values(neural).forEach(m => list.append(el('li',`${m.model} · ${m.sequences_scored} sequences, ${m.onnx_batches} batches and ${m.input_tokens} local tokens · ${m.used ? 'executed' : 'loaded without inference'}.`)));
+    if (!Object.keys(neural).length) list.append(el('li','No neural retrieval model was executed.'));
     const agent = meta.agent_review;
-    list.append(el('li',agent ? `${agent.model_requested} · ${agent.requests_attempted} llamadas · ${JSON.stringify(agent.tokens)} tokens · ${agent.provider} · ${meta.agent_status}` : `Agente: ${meta.agent_status || 'disabled'}. Qwen: no solicitado.`));
+    list.append(el('li',agent ? `${agent.model_requested} · ${agent.requests_attempted} calls · ${JSON.stringify(agent.tokens)} tokens · ${agent.provider} · ${meta.agent_status}` : `Agent: ${meta.agent_status || 'disabled'}. Qwen: not requested.`));
     if (agent?.selection) {
       const s=agent.selection;
-      activity.append(el('p',`Selección previa: ${s.claims_considered} pendientes examinados, ${s.claims_eligible} compatibles, ${s.claims_skipped_incompatible} omitidos por límites de las herramientas actuales. Esta selección no cambia los veredictos.`));
+      activity.append(el('p',`Preselection: ${s.claims_considered} unresolved claims examined, ${s.claims_eligible} compatible, ${s.claims_skipped_incompatible} skipped due to current tool limitations. This selection does not change verdicts.`));
       const detail=el('details');
-      detail.append(el('summary','Ver motivos antes de llamar al modelo'));
+      detail.append(el('summary','View reasons before calling the model'));
       s.entries.forEach(item => {
-        detail.append(el('p',`${item.claim_id} · ${item.selected ? 'seleccionado' : item.eligible ? 'diferido por límite' : 'sin operación compatible pendiente'}`));
+        detail.append(el('p',`${item.claim_id} · ${item.selected ? 'selected' : item.eligible ? 'deferred by limit' : 'no compatible unresolved operation'}`));
         Object.entries(item.checks).forEach(([name,check]) => {
-          detail.append(el('p',`${name}: ${check.reason}${check.missing?.length ? ' Requisitos no localizados: '+check.missing.join(', ') : ''}`));
+          detail.append(el('p',`${name}: ${check.reason}${check.missing?.length ? ' Requirements not located: '+check.missing.join(', ') : ''}`));
           detail.append(renderCitations(check.citations || check.candidate_citations || []));
         });
       });
       activity.append(detail);
-      const link=el('a','Registro completo de selección');link.href='seleccion_agente.json';activity.append(link);
+      const link=el('a','Complete selection record');link.href='seleccion_agente.json';activity.append(link);
     }
-    activity.append(list,el('p','Los tokens de API se contabilizan aparte. La recuperación propone pistas; los verificadores deterministas deciden los veredictos.'));
+    activity.append(list,el('p','API tokens are counted separately. Retrieval proposes leads; deterministic verifiers decide verdicts.'));
     view.append(activity);
   }
   const allClaims = reviews.flatMap(r => r.claims);
   const partial = allClaims.filter(c => c.verdict === 'No se puede evaluar' && (c.components || []).some(p => p.verdict === 'Verificado'));
   const supportedParts = allClaims.flatMap(c => c.components || []).filter(p => p.verdict === 'Verificado');
   const documentary = supportedParts.filter(p => p.evidence_level === 'table_agreement').length;
-  view.append(el('p', `${partial.length} pasajes pendientes tienen componentes comprobados. Entre los componentes comprobados, ${documentary} son concordancias con tablas resumen; no representan análisis originales reejecutados.`));
+  view.append(el('p', `${partial.length} unresolved passages have checked components. Of the checked components, ${documentary} agree with summary tables; they do not represent rerun original analyses.`));
 
   const tbl = el('table');
   const thead = tbl.createTHead().insertRow();
-  ['Paper ID', 'Título', 'Afirmaciones', 'Problemas doc.', 'Info. faltante', 'Recomendación'].forEach(h => thead.append(el('th', h)));
+  ['Paper ID', 'Title', 'Claims', 'Documented problems', 'Missing information', 'Recommendation'].forEach(h => thead.append(el('th', h)));
   const tbody = tbl.createTBody();
   reviews.forEach(r => {
     const tr = tbody.insertRow();
@@ -194,20 +194,20 @@ function renderCollectionView(view) {
   if (axes) {
     const cross = el('table');
     const head = cross.createTHead().insertRow();
-    ['Avance comprobado','Bloqueo principal restante','Reclamos'].forEach(h => head.append(el('th',h)));
+    ['Checked progress','Remaining primary blocker','Claims'].forEach(h => head.append(el('th',h)));
     const body = cross.createTBody();
     Object.entries(axes.primary_cross_table).forEach(([progress, blockers]) => {
       Object.entries(blockers).forEach(([blocker,count]) => {
         body.insertRow().append(el('td',axes.progress_labels[progress]),el('td',axes.blocker_labels[blocker]),el('td',String(count)));
       });
     });
-    view.append(el('h2','Avance y bloqueo son dos dimensiones'),cross,el('p','Cada reclamo aparece una vez en esta tabla. Puede tener varios bloqueos en su ficha. El orden de presentación no es una conclusión experta sobre la causa.'));
+    view.append(el('h2','Progress and blockers are separate dimensions'),cross,el('p','Each claim appears once in this table and may have several blockers in its record. Presentation order is not an expert conclusion about causation.'));
   }
 
   [
-    ['Hallazgos en conflicto entre artículos', syn.conflicting_findings],
-    ['Estudios que comparten datos, cohortes o biomarcadores', syn.shared_data],
-    ['Evidencia adicional requerida', syn.further_evidence],
+    ['Conflicting findings across papers', syn.conflicting_findings],
+    ['Studies sharing data, cohorts, or biomarkers', syn.shared_data],
+    ['Additional evidence required', syn.further_evidence],
   ].forEach(([heading, items]) => {
     const sec = el('div', null, 'sec-block');
     sec.append(el('h2', heading));
@@ -221,20 +221,20 @@ function renderCollectionView(view) {
 function renderDossierView(view, r) {
   const wordCount = r.summary_150w.trim().split(/\s+/).length;
   view.append(el('h2', r.title));
-  view.append(el('p', `ID: ${r.paper_id}${r.doi ? ' · DOI: ' + r.doi : ''} · Recomendación: ${r.recommendation} (${r.confidence})`, 'telemetry'));
+  view.append(el('p', `ID: ${r.paper_id}${r.doi ? ' · DOI: ' + r.doi : ''} · Recommendation: ${r.recommendation} (${r.confidence})`, 'telemetry'));
   const timing = (r.metrics_snapshot || {}).run_telemetry;
-  if (timing) view.append(el('p', `${timing.seconds.toFixed(3)} s de fases propias · Tokens entrada/salida/razonamiento: ${timing.tokens.prompt}/${timing.tokens.output}/${timing.tokens.thinking} · API estimada USD ${timing.estimated_standard_cost_usd.toFixed(6)} · Excluye preparación compartida y escritura.`, 'telemetry'));
+  if (timing) view.append(el('p', `${timing.seconds.toFixed(3)} s of per-paper phases · Input/output/reasoning tokens: ${timing.tokens.prompt}/${timing.tokens.output}/${timing.tokens.thinking} · Estimated API USD ${timing.estimated_standard_cost_usd.toFixed(6)} · Excludes shared setup and report writing.`, 'telemetry'));
 
   const s1 = el('div', null, 'sec-block');
-  s1.append(el('h3', `1. Resumen (${wordCount} / 150 palabras máx.)`));
+  s1.append(el('h3', `1. Summary (${wordCount} / 150 words maximum)`));
   s1.append(el('div', r.summary_150w, 'summary-box'));
   view.append(s1);
 
   const s2 = el('div', null, 'sec-block');
-  s2.append(el('h3', '2 y 3. Afirmaciones Principales y Verificación de Evidencia'));
+  s2.append(el('h3', '2 & 3. Main claims and evidence check'));
   const filter = el('select');
-  filter.setAttribute('aria-label', 'Filtrar afirmaciones por respaldo');
-  for (const [value, text] of [['all','Todas las afirmaciones'], ['verified','Verificadas por completo'], ['partial','Pendientes con componentes comprobados'], ['open','Pendientes sin componentes comprobados']]) {
+  filter.setAttribute('aria-label', 'Filter claims by evidence status');
+  for (const [value, text] of [['all','All claims'], ['verified','Fully verified'], ['partial','Unresolved with checked components'], ['open','Unresolved without checked components']]) {
     const option = el('option', text); option.value = value; filter.append(option);
   }
   s2.append(filter);
@@ -242,21 +242,21 @@ function renderDossierView(view, r) {
   r.claims.forEach(cl => {
     const card = el('div', null, 'claim-card');
     const head = el('div', null, 'claim-head');
-    head.append(el('strong', `Afirmación ${cl.number}`), el('span', verdictLabel(cl.verdict), 'badge ' + verdictClass(cl.verdict)));
+    head.append(el('strong', `Claim ${cl.number}`), el('span', verdictLabel(cl.verdict), 'badge ' + verdictClass(cl.verdict)));
     card.append(head);
     const pClaim = el('p', `“${cl.claim_text}”`);
     pClaim.style.fontFamily = 'Georgia,serif';
     card.append(pClaim);
     if (cl.comparative_clause) {
-      card.append(el('p', `Núcleo medible: «${cl.measurable_core}» · Cláusula comparativa separada: «${cl.comparative_clause}»`, 'split-note'));
+      card.append(el('p', `Measurable core: «${cl.measurable_core}» · Separate comparative clause: «${cl.comparative_clause}»`, 'split-note'));
     }
     card.append(el('p', cl.rationale));
     const complete = (cl.components || []).filter(p => p.verdict === 'Verificado').length;
-    if (cl.verdict === 'No se puede evaluar' && complete) card.append(el('p', `${complete} de ${cl.components.length} componentes comprobados; el pasaje completo sigue pendiente.`, 'split-note'));
+    if (cl.verdict === 'No se puede evaluar' && complete) card.append(el('p', `${complete} of ${cl.components.length} components checked; the full passage remains unresolved.`, 'split-note'));
     for (const part of cl.components || []) {
       card.append(el('strong', part.measurement + ' · ' + verdictLabel(part.verdict)), el('p', part.calculation), renderCitations(part.citations));
       if (part.verdict === 'Verificado' && part.evidence_level) {
-        const labels = {table_agreement:'Alcance: coincide con un resultado ya publicado; no reproduce su cálculo.', derived_from_results:'Alcance: recálculo sobre resultados publicados; no reestima el modelo original.', calculation:'Alcance: cálculo o condición comprobada según el detalle anterior.'};
+        const labels = {table_agreement:'Scope: agrees with a published result; does not reproduce its calculation.', derived_from_results:'Scope: recalculation from published results; does not reestimate the original model.', calculation:'Scope: calculation or condition checked as detailed above.'};
         card.append(el('small', labels[part.evidence_level] || part.evidence_level));
       }
     }
@@ -265,43 +265,43 @@ function renderDossierView(view, r) {
       const d = cl.diagnosis;
       card.append(el('p', `${d.progress_label} · ${d.primary_blocker_label}`, 'split-note'));
       const detail = el('details');
-      detail.append(el('summary','Trazabilidad del bloqueo: contrato, tablas y operadores'));
+      detail.append(el('summary','Blocker traceability: contract, tables, and operators'));
       d.blockers.forEach(item => {const p=el('p',`${item.code}: ${item.detail}`);p.append(renderCitations(item.citations));detail.append(p);});
-      d.schema_candidates.forEach(item => {const p=el('p',`Navegación por encabezados; no evidencia: ${item.file}, columnas ${item.matching_columns.join(', ')}.`);p.append(renderCitations([item.citation]));detail.append(p);});
-      (cl.execution_trace?.operators || []).forEach(step => detail.append(el('p',`${step.operator}: ${step.status} (${step.component_count} componentes)`)));
-      detail.append(el('p','Una correspondencia fallida no demuestra que el dato o método esté ausente del artículo o de Internet.'));
+      d.schema_candidates.forEach(item => {const p=el('p',`Header navigation; not evidence: ${item.file}, columns ${item.matching_columns.join(', ')}.`);p.append(renderCitations([item.citation]));detail.append(p);});
+      (cl.execution_trace?.operators || []).forEach(step => detail.append(el('p',`${step.operator}: ${step.status} (${step.component_count} components)`)));
+      detail.append(el('p','Failed matching does not establish that the data or method is absent from the paper or the internet.'));
       card.append(detail);
     }
     if (cl.agent_audit && cl.agent_audit.model) {
       const a = cl.agent_audit;
       const detail = el('details', null, 'split-note');
-      detail.append(el('summary', `Exploración ${a.model || a.provider || 'agente'} · ${a.steps} pasos · ${a.status}`));
-      detail.append(el('p', 'Diagnóstico propuesto por el modelo; no equivale a una verificación científica.'));
+      detail.append(el('summary', `Exploration ${a.model || a.provider || 'agent'} · ${a.steps} steps · ${a.status}`));
+      detail.append(el('p', 'Model-proposed diagnosis; does not constitute scientific verification.'));
       if (a.final) detail.append(el('p', a.final.diagnosis));
-      const link = el('a', 'Ver acciones, fuentes y resultados del ejecutor');
+      const link = el('a', 'View actions, sources, and executor results');
       link.href = a.trace_file; detail.append(link); card.append(detail);
     }
     for (const analysis of cl.statistical_reanalyses || []) {
       const details = el('details', null, 'split-note');
       details.append(el('summary', analysis.title));
-      details.append(el('p', 'Reanálisis condicionado. No cambia el veredicto ni cuenta como una afirmación verificada.'));
+      details.append(el('p', 'Conditional reanalysis. Does not change the verdict or count as a verified claim.'));
       if (analysis.status === 'unavailable') {
         details.append(el('p', analysis.reason));
       } else {
         details.append(el('p', analysis.null_hypothesis), el('p', analysis.statistic));
         const table = el('table');
         const header = el('tr');
-        for (const label of ['Vía', 'Tumores con un solo gen alterado', 'P exacto', 'P ajustado Holm', 'P Holm al omitir cada tumor']) header.append(el('th', label));
+        for (const label of ['Pathway', 'Tumors with exactly one altered gene', 'Exact P', 'Holm-adjusted P', 'Holm P leaving out each tumor']) header.append(el('th', label));
         table.append(header);
         for (const result of analysis.pathways) {
           const tr = el('tr');
           const sensitivity = analysis.leave_one_out.map(x => x.pathways[result.pathway].p_holm);
-          const range = sensitivity.length ? `${Math.min(...sensitivity).toPrecision(5)}–${Math.max(...sensitivity).toPrecision(5)}` : 'No disponible';
+          const range = sensitivity.length ? `${Math.min(...sensitivity).toPrecision(5)}–${Math.max(...sensitivity).toPrecision(5)}` : 'Unavailable';
           for (const value of [result.pathway, `${result.exactly_one}/${result.n}`, result.p_value.toPrecision(6), result.p_holm.toPrecision(6), range]) tr.append(el('td', value));
           table.append(tr);
         }
         details.append(table);
-        details.append(el('p', `Contraste global (suma de T): P = ${analysis.global_test.p_value.toPrecision(6)}. Un resultado global no demuestra significación en cada vía.`));
+        details.append(el('p', `Global test (sum of T): P = ${analysis.global_test.p_value.toPrecision(6)}. A global result does not establish significance in every pathway.`));
         details.append(el('p', analysis.multiplicity), el('p', analysis.limitations));
         details.append(el('p', analysis.method));
       }
@@ -310,8 +310,8 @@ function renderDossierView(view, r) {
     }
     if ((cl.evidence_leads || []).length) {
       const leads = el('details');
-      leads.append(el('summary', 'Fuentes sugeridas para continuar la revisión'));
-      leads.append(el('p', 'Son pistas de búsqueda sin verificar. No se cuentan como evidencia que respalde la afirmación.', 'split-note'));
+      leads.append(el('summary', 'Suggested sources for further review'));
+      leads.append(el('p', 'These are unverified search leads. They do not count as evidence supporting the claim.', 'split-note'));
       for (const lead of cl.evidence_leads) {
         leads.append(el('strong', lead.source_kind), el('p', lead.excerpt), renderCitations([lead.citation]));
       }
@@ -330,24 +330,24 @@ function renderDossierView(view, r) {
   const selection = r.metrics_snapshot?.claim_selection || {};
   if (selection.screening_trace?.length) {
     const details = el('details', null, 'sec-block');
-    details.append(el('summary', 'Revisar selección y pasajes descartados'));
+    details.append(el('summary', 'Review selection and excluded passages'));
     details.append(el('p', selection.screening_note));
     const filter = el('select');
-    filter.setAttribute('aria-label', 'Filtrar decisiones de selección');
-    [['descartado', 'Descartados'], ['pagina_omitida', 'Páginas omitidas'], ['auditado', 'Auditados'], ['duplicado', 'Duplicados'], ['', 'Todos']].forEach(([value, label]) => {
+    filter.setAttribute('aria-label', 'Filter selection decisions');
+    [['descartado', 'Excluded'], ['pagina_omitida', 'Skipped pages'], ['auditado', 'Audited'], ['duplicado', 'Duplicates'], ['', 'All']].forEach(([value, label]) => {
       const option = el('option', label); option.value = value; filter.append(option);
     });
     const items = el('div');
     function showScreening() {
       items.replaceChildren();
       const rows = selection.screening_trace.filter(row => !filter.value || row.decision === filter.value);
-      items.append(el('p', `${rows.length} registros. La probabilidad del clasificador no mide respaldo científico.`));
+      items.append(el('p', `${rows.length} records. Classifier probability does not measure scientific support.`));
       rows.forEach(row => {
         const entry = el('div', null, 'claim-card');
-        entry.append(el('strong', `Página ${row.page} · ${row.decision}${row.claim_number ? ' · Afirmación ' + row.claim_number : ''}`));
+        entry.append(el('strong', `Page ${row.page} · ${({descartado:'excluded',pagina_omitida:'page skipped',auditado:'audited',duplicado:'duplicate'})[row.decision] || row.decision}${row.claim_number ? ' · Claim ' + row.claim_number : ''}`));
         entry.append(el('p', row.reason));
         if (row.text) entry.append(el('p', row.text));
-        if (row.role) entry.append(el('small', `Clase: ${row.role} · Probabilidad de hallazgo: ${row.finding_prob.toFixed(3)}`));
+        if (row.role) entry.append(el('small', `Class: ${row.role} · Finding probability: ${row.finding_prob.toFixed(3)}`));
         entry.append(renderCitations([row.source_citation])); items.append(entry);
       });
     }
@@ -357,18 +357,18 @@ function renderDossierView(view, r) {
   }
 
   const s4 = el('div', null, 'sec-block');
-  s4.append(el('h3', '4. Revisión de Datos y Código'));
+  s4.append(el('h3', '4. Data and code check'));
   const cols4 = el('div', null, 'two-col');
   [
-    ['Verificado', 'verified', 'ok'],
-    ['Fallos / discrepancias', 'failed', 'fail'],
-    ['No ejecutable', 'not_run', 'na'],
+    ['Checked', 'verified', 'ok'],
+    ['Failures / discrepancies', 'failed', 'fail'],
+    ['Not executed', 'not_run', 'na'],
   ].forEach(([title, cat, cls]) => {
     const box = el('div', null, 'box ' + cls);
     box.append(el('strong', title));
     const subset = r.data_checks.filter(c => c.category === cat);
     const ul = el('ul');
-    if (!subset.length) ul.append(el('li', 'Sin elementos en esta categoría.'));
+    if (!subset.length) ul.append(el('li', 'No items in this category.'));
     subset.forEach(c => {
       const li = el('li', c.summary);
       li.append(renderCitations(c.citations));
@@ -381,21 +381,21 @@ function renderDossierView(view, r) {
   view.append(s4);
 
   const s5 = el('div', null, 'sec-block');
-  s5.append(el('h3', '5. Brechas de Reporte'));
+  s5.append(el('h3', '5. Reporting gaps'));
   const cols5 = el('div', null, 'two-col');
   const bProb = el('div', null, 'box fail');
-  bProb.append(el('strong', '5.1 Problemas Documentados'));
+  bProb.append(el('strong', '5.1 Documented problems'));
   const ulP = el('ul');
-  if (!r.documented_problems.length) ulP.append(el('li', 'Sin problemas documentados.'));
+  if (!r.documented_problems.length) ulP.append(el('li', 'No documented problems.'));
   r.documented_problems.forEach(([txt, cs]) => {
     const li = el('li', txt); li.append(renderCitations(cs)); ulP.append(li);
   });
   bProb.append(ulP);
 
   const bMiss = el('div', null, 'box na');
-  bMiss.append(el('strong', '5.2 Información Faltante'));
+  bMiss.append(el('strong', '5.2 Missing information'));
   const ulM = el('ul');
-  if (!r.missing_information.length) ulM.append(el('li', 'Sin omisiones adicionales.'));
+  if (!r.missing_information.length) ulM.append(el('li', 'No additional omissions.'));
   r.missing_information.forEach(([txt, cs]) => {
     const li = el('li', txt); li.append(renderCitations(cs)); ulM.append(li);
   });
@@ -404,26 +404,26 @@ function renderDossierView(view, r) {
   s5.append(cols5);
   const editorial = (r.metrics_snapshot || {}).editorial_integrity || [];
   if (editorial.length) {
-    s5.append(el('h4', 'Integridad editorial local: no verifica el hallazgo científico'));
+    s5.append(el('h4', 'Local editorial integrity: does not verify the scientific finding'));
     editorial.forEach(item => { const p = el('p', `${item.status}: ${item.detail}`); p.append(renderCitations(item.citations)); s5.append(p); });
   }
   const resources = (r.metrics_snapshot || {}).cited_resources || [];
   const resourcePanel = el('details');
-  resourcePanel.append(el('summary', `Recursos citados por el artículo (${resources.length}); sin recuperar ni usar como evidencia`));
+  resourcePanel.append(el('summary', `Resources cited by the paper (${resources.length}); not retrieved or used as evidence`));
   resources.forEach(item => { const p = el('p', `${item.literal_pointer} · ${item.status}`); p.append(renderCitations(item.locations.map(loc => loc.citation))); resourcePanel.append(p); });
   s5.append(resourcePanel);
   view.append(s5);
 
   const s6 = el('div', null, 'sec-block');
-  s6.append(el('h3', '6. Preguntas para los Autores'));
+  s6.append(el('h3', '6. Questions for the authors'));
   const ulQ = el('ul');
   r.author_questions.forEach(q => ulQ.append(el('li', q)));
   s6.append(ulQ);
   view.append(s6);
 
   const s7 = el('div', null, 'sec-block');
-  s7.append(el('h3', '7. Recomendación'));
-  s7.append(el('div', `Decisión: ${r.recommendation} · Confianza: ${r.confidence} — ${r.recommendation_rationale}`, 'summary-box'));
+  s7.append(el('h3', '7. Recommendation'));
+  s7.append(el('div', `Decision: ${r.recommendation} · Confidence: ${r.confidence} — ${r.recommendation_rationale}`, 'summary-box'));
   view.append(s7);
 }
 

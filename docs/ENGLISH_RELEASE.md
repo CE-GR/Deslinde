@@ -1,0 +1,33 @@
+# English interface update
+
+This update translates the public website, README, model/source documentation, Gemini guide, CLI help and status messages, and the report viewer. Generated report narratives use an English presentation catalog after the verifier has completed its decisions.
+
+## Compatibility and evidence
+
+- `review.py` accepts English flags. `ejecutar_jurado.py` and the original Spanish flags remain supported.
+- Internal verification objects and legacy JSON verdict fields are preserved. The official `rubric_verdict` values remain `Verified`, `Contradicted`, and `Cannot be assessed`.
+- Original claims, quotations, excerpts, source paths, table columns, evidence citations, and model weights retain their original content.
+- The presentation layer does not calculate results, select evidence, modify verdicts, or send data to a translation API.
+- Four regression tests check English output, old/new command compatibility, source preservation, and unchanged numerical values.
+
+## Website
+
+The React/Vite/GSAP source is included in `website/`. It uses the original Deslinde logo, keeps the desktop/mobile layout, and labels the animated synthetic example as an illustrative demo. Historical v16.2 development figures remain attributed to that version.
+
+Production website: https://deslinde-science.pages.dev/
+
+## Validation
+
+- Full suite: **328 tests passed** (102.847 seconds on the development workstation).
+- The four English-presentation tests also passed again after final wording refinements.
+- Real CLI runs reproduced all **128 claims** across nine papers: **41 Verified, 3 Contradicted, 84 Cannot be assessed**.
+- Compared every claim's text, verdict, source citation, evidence citations, component count/verdict/evidence level, and numerical sequences in calculations against the frozen reports. All matched.
+- Website production build passed. Browser automation was unavailable in this session, so responsive layout was retained but not visually rechecked.
+
+| Collection | Claims | Verified | Contradicted | Cannot be assessed |
+|---|---:|---:|---:|---:|
+| Starter papers | 73 | 18 | 1 | 54 |
+| External papers | 44 | 15 | 1 | 28 |
+| Fisher (Iris) | 11 | 8 | 1 | 2 |
+
+These are development coverage figures, not an independent assessment of scientific accuracy. Original v16.2 tags and benchmark outputs remain unchanged.

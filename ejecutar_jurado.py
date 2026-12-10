@@ -12,60 +12,60 @@ import time
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Deslinde: auditoría local con pesos congelados y etiquetas oficiales.")
-    parser.add_argument("--entrada", type=Path, required=True, help="Una carpeta de artículo o colección en el formato del concurso.")
-    parser.add_argument("--salida", type=Path, default=Path("output/jurado"))
-    parser.add_argument("--pistas", choices=["none", "bm25", "minilm", "crossencoder"], default="crossencoder", help="Recuperación local para pendientes; no decide veredictos. Esta instalación usa Cross-Encoder por defecto.")
-    parser.add_argument('--agente', choices=['auto','none','gemini','qwen'], default='auto', help='Auto usa Gemini solo si GEMINI_API_KEY está definida. None fuerza modo local.')
-    parser.add_argument('--gemini-modelo', default=None)
-    parser.add_argument('--agente-max-reclamos', type=int, default=5)
-    parser.add_argument('--agente-max-llamadas', type=int, default=12)
-    parser.add_argument('--agente-presupuesto-usd', type=float, default=1.0)
+    parser = argparse.ArgumentParser(description="Deslinde: local scientific review with frozen weights and official verdict labels.")
+    parser.add_argument('--input', '--entrada', dest='entrada', metavar='PATH', type=Path, required=True, help="A paper or collection folder in the competition format.")
+    parser.add_argument('--output', '--salida', dest='salida', metavar='PATH', type=Path, default=Path("output/jurado"))
+    parser.add_argument('--retriever', '--pistas', dest='pistas', choices=["none", "bm25", "minilm", "crossencoder"], default="crossencoder", help="Local retrieval for unresolved claims; does not decide verdicts. Defaults to Cross-Encoder.")
+    parser.add_argument('--agent', '--agente', dest='agente', choices=['auto','none','gemini','qwen'], default='auto', help='Auto uses Gemini only when GEMINI_API_KEY is set. None selects local mode.')
+    parser.add_argument('--gemini-model', '--gemini-modelo', dest='gemini_modelo', metavar='MODEL', default=None)
+    parser.add_argument('--agent-max-claims', '--agente-max-reclamos', dest='agente_max_reclamos', metavar='N', type=int, default=5)
+    parser.add_argument('--agent-max-calls', '--agente-max-llamadas', dest='agente_max_llamadas', metavar='N', type=int, default=12)
+    parser.add_argument('--agent-budget-usd', '--agente-presupuesto-usd', dest='agente_presupuesto_usd', metavar='USD', type=float, default=1.0)
     args = parser.parse_args()
     if not 1 <= args.agente_max_reclamos <= 1000 or args.agente_max_llamadas < 1 or args.agente_presupuesto_usd <= 0:
-        parser.error('Los límites de reclamos, llamadas y presupuesto deben ser positivos; máximo 1000 reclamos.')
+        parser.error('Claim, call, and budget limits must be positive; maximum 1,000 claims.')
     root = Path(__file__).resolve().parent
     if not args.entrada.is_dir():
-        parser.error("--entrada debe ser una carpeta existente.")
+        parser.error("--input must be an existing directory.")
     incoming, outgoing = args.entrada.resolve(), args.salida.resolve()
     if outgoing == incoming or incoming in outgoing.parents or outgoing in incoming.parents:
-        parser.error("La salida debe quedar separada de la carpeta de entrada.")
+        parser.error("The output directory must be separate from the input directory.")
     if outgoing.exists() and any(outgoing.iterdir()):
-        parser.error("La salida contiene archivos; usa una carpeta nueva para conservar cada ejecución.")
+        parser.error("The output contains files; use a new directory to preserve each run.")
     classifier_dir = root / "modelos" / "clasificador"
     lock_path = classifier_dir / "modelo_jurado.sha256.json"
     if not lock_path.is_file():
-        parser.error("Falta modelo_jurado.sha256.json; descarga el paquete completo.")
+        parser.error("Missing modelo_jurado.sha256.json; download the complete package.")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     for name in ("modelo_oraciones.json", "modelo_oraciones.npz"):
         path = classifier_dir / name
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != lock.get(name):
-            parser.error(f"Modelo ausente o modificado: {name}. Restaura los pesos de esta entrega.")
+            parser.error(f"Missing or modified model: {name}. Restore the weights from this release.")
     if args.pistas in ('minilm','crossencoder'):
         from importlib.util import find_spec
         if not find_spec('onnxruntime') or not find_spec('tokenizers'):
-            parser.error('El recuperador necesita requirements-recuperador.txt; usa --pistas bm25 para modo ligero.')
+            parser.error('The retriever requires requirements-recuperador.txt; use --retriever bm25 for lightweight mode.')
         model_dir=root/'modelos/recuperacion'/args.pistas
         manifest_path=root/'modelos/recuperacion/manifest.json'
-        if not manifest_path.is_file():parser.error('Falta el manifiesto de los modelos locales.')
+        if not manifest_path.is_file():parser.error('The local model manifest is missing.')
         manifest=json.loads(manifest_path.read_text())
         for name in ('model.onnx','tokenizer.json'):
             path=model_dir/name
             suffix=f'modelos/recuperacion/{args.pistas}/{name}'
             expected=[entry['sha256'] for entry in manifest['files'] if entry['file']==suffix]
             if len(expected)!=1 or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=expected[0]:
-                parser.error(f'Modelo local ausente o modificado: {suffix}.')
-    print('Clasificador IA: regresión logística entrenada, inferencia NumPy en CPU.',flush=True)
+                parser.error(f'Missing or modified local model: {suffix}.')
+    print('AI classifier: trained logistic regression, NumPy inference on CPU.',flush=True)
     model_names={'minilm':'sentence-transformers/all-MiniLM-L6-v2','crossencoder':'cross-encoder/ms-marco-MiniLM-L6-v2'}
     if args.pistas in model_names:
-        print(f'Recuperador IA: {model_names[args.pistas]} · ONNX local en CPU.',flush=True)
+        print(f'AI retriever: {model_names[args.pistas]} · local ONNX on CPU.',flush=True)
     else:
-        print(f'Recuperación: {args.pistas}; sin modelo neuronal de recuperación.',flush=True)
-    print('Qwen: '+('solicitado; se comprobará compatibilidad antes de cargar el modelo.' if args.agente=='qwen' else 'no solicitado.'),flush=True)
+        print(f'Retrieval: {args.pistas}; no neural retrieval model.',flush=True)
+    print('Qwen: '+('requested; compatibility will be checked before loading the model.' if args.agente=='qwen' else 'not requested.'),flush=True)
     requested_agent=args.agente=='gemini' or (args.agente=='auto' and bool(os.environ.get('GEMINI_API_KEY','').strip()))
-    print('Gemini: '+('solicitado; se registrará el resultado de cada intento.' if requested_agent and os.environ.get('GEMINI_API_KEY','').strip()
-                       else 'sin clave: continúa local.' if requested_agent else 'desactivado.'),flush=True)
-    print("Deslinde: cargando pesos y revisando archivos locales…", flush=True)
+    print('Gemini: '+('requested; each attempt will be recorded.' if requested_agent and os.environ.get('GEMINI_API_KEY','').strip()
+                       else 'no key: continuing locally.' if requested_agent else 'disabled.'),flush=True)
+    print("Deslinde: loading weights and reviewing local files…", flush=True)
     started = time.monotonic()
     from motor.revision import run_collection_audit
     use_agent = args.agente == 'gemini' or (args.agente == 'auto' and bool(os.environ.get('GEMINI_API_KEY','').strip()))
@@ -77,7 +77,7 @@ def main():
     counts = result["synthesis"]["verdict_totals"]
     wall = round(time.monotonic()-started, 3)
     receipt = {
-        "entrypoint": "ejecutar_jurado.py", "retriever": args.pistas,
+        "entrypoint": Path(sys.argv[0]).name, "retriever": args.pistas,
         "wall_seconds_including_imports_and_report_writing": wall,
         "api_cost_usd": result['meta']['api_cost_usd'],
         "api_cost_estimate_usd": result['meta']['api_cost_estimate_usd'],
@@ -97,19 +97,19 @@ def main():
     }
     (outgoing/"recibo_jurado.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(receipt["verdicts"], ensure_ascii=False), flush=True)
-    print(f"Clasificador IA: {receipt['models']['classifier']['inference_calls']} inferencias reales.")
+    print(f"AI classifier: {receipt['models']['classifier']['inference_calls']} actual inferences.")
     for model in receipt['models']['retrieval'].values():
-        print(f"{model['model']}: {model['onnx_batches']} lotes ONNX, {model['sequences_scored']} secuencias, {model['input_tokens']} tokens locales; {model['inference_seconds']:.3f} s de inferencia.")
+        print(f"{model['model']}: {model['onnx_batches']} ONNX batches, {model['sequences_scored']} sequences, {model['input_tokens']} local tokens; {model['inference_seconds']:.3f} s of inference.")
     if args.agente=='qwen':
         q=receipt['models']['qwen']
-        print(f"Qwen: {q['requests_attempted']} llamadas locales; tokens {q['tokens']}; {q['claims_attempted']} reclamos atendidos; {q['claims_with_verdict_change']} cambios de veredicto. Estado: {q['status']}.",flush=True)
+        print(f"Qwen: {q['requests_attempted']} local calls; tokens {q['tokens']}; {q['claims_attempted']} claims processed; {q['claims_with_verdict_change']} verdict changes. Status: {q['status']}.",flush=True)
     for pid, t in receipt['per_paper'].items():
-        print(f"{pid}: {t['seconds']:.3f} s de fases propias; tokens API {t['tokens']}; API estimada USD {t['estimated_standard_cost_usd']:.6f}.")
-    print(f"Tiempo completo: {wall:.3f} s. API estimada: USD {receipt['api_cost_estimate_usd']:.6f}.\nVisor: {paths['html']}\nResumen: {paths['collection_md']}")
+        print(f"{pid}: {t['seconds']:.3f} s of per-paper phases; API tokens {t['tokens']}; Estimated API cost USD {t['estimated_standard_cost_usd']:.6f}.")
+    print(f"Total time: {wall:.3f} s. Estimated API cost: USD {receipt['api_cost_estimate_usd']:.6f}.\nViewer: {paths['html']}\nSummary: {paths['collection_md']}")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        sys.exit(f"Error en Deslinde: {exc}")
+        sys.exit(f"Deslinde error: {exc}")

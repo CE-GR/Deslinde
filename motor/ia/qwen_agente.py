@@ -93,7 +93,7 @@ class QwenClient:
                                          headers={'Content-Type':'application/json'})
         started = time.monotonic()
         self.calls += 1
-        print(f'Qwen: inferencia local {self.calls}/{self.max_calls}…', flush=True)
+        print(f'Qwen: local inference {self.calls}/{self.max_calls}…', flush=True)
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 raw = json.load(response)
@@ -133,7 +133,7 @@ def qwen_server(out_dir):
     manifest = json.loads((model_dir/'manifest.json').read_text())
     binary = qwen_dir / Path(manifest['runtime_path']).relative_to('modelos_locales')
     # Verify actual installed weights and runtime before giving the model name.
-    print('Qwen: comprobando pesos locales y runtime…', flush=True)
+    print('Qwen: checking local weights and runtime…', flush=True)
     for path, expected in [(binary, manifest['runtime_binary_sha256'])] + [
             (model_dir/e['name'], e['sha256']) for e in manifest['files'] if e['name'].endswith('.gguf')]:
         with path.open('rb') as stream:
@@ -159,13 +159,13 @@ def qwen_server(out_dir):
                 except (urllib.error.URLError, TimeoutError, OSError):
                     ready = False
                 if ready:
-                    print('Qwen3-VL-8B: servidor listo; agente local activado.', flush=True)
+                    print('Qwen3-VL-8B: server ready; local agent enabled.', flush=True)
                     yield dict(model=MODEL, manifest=manifest, endpoint=BASE,
                                startup_seconds=round(time.monotonic()-started, 3),
                                input_mode='extracted text', gpu_layers=24)
                     return
                 if int(time.monotonic()-started) % 10 == 0:
-                    print('Qwen: cargando el modelo…', flush=True)
+                    print('Qwen: loading the model…', flush=True)
                 time.sleep(1)
             raise RuntimeError('Qwen excedió el tiempo de arranque; consulta qwen_servidor.log.')
         finally:
