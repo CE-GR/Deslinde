@@ -14,7 +14,7 @@ import pandas as pd
 from engine.ai.clasificador import ScientificSentenceClassifier, decompose_compound_claim
 from engine.coleccion import synthesize_collection
 from engine.revision import run_collection_audit
-from engine.ai.entrenar_clasificador import csabstruct_unique_abstracts_by_split
+from engine.ai.train_classifier import csabstruct_unique_abstracts_by_split
 from engine.ingesta import EvidenceRegistry, PdfArtifact, PageRecord, PaperBundle, TableArtifact, audit_code_file, ingest_paper_folder, run_python_sandboxed
 from engine.verificador import NON_FINDING_RE, audit_cited_table_claim, audit_tabular_data, build_paper_claims, cited_table_pdf_pages, is_figure_axis_or_banner_noise, parse_number_tokens, parse_reported_range, referenced_table_artifacts, review_paper
 

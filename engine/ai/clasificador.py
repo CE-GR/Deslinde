@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from engine.ai.entrenar_clasificador import (
+from engine.ai.train_classifier import (
     BACKGROUND_CUE_RE,
     BOILERPLATE_RE,
     CLASSES,

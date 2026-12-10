@@ -148,7 +148,7 @@ def qwen_server(out_dir):
     started = time.monotonic()
     with (directory/'qwen_servidor.log').open('w') as log:
         try:
-            process = subprocess.Popen([sys.executable, str(root/'tools/iniciar_qwen_vl_8b.py'),
+            process = subprocess.Popen([sys.executable, str(root/'tools/start_qwen_vl_8b.py'),
                                         '--port', str(PORT)], stdout=log, stderr=subprocess.STDOUT)
             while time.monotonic()-started < 150:
                 if process.poll() is not None:

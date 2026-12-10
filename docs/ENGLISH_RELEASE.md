@@ -16,6 +16,12 @@ This update translates the public website, README, model/source documentation, G
 - Renamed the optional dependency file to `requirements-retrieval.txt` and updated imports, model paths, test paths, and documentation.
 - Kept model weights, scientific logic, source quotations, and CLI behavior unchanged.
 
+## v16.3.4 executable naming
+
+- Replaced Spanish-named public and auxiliary command-line scripts with English names: `review.py`, `deslinde_cli.py`, `tools/evaluate_review.py`, and `tools/start_qwen_vl_8b.py`. Renamed the training module to `engine/ai/train_classifier.py`.
+- Renamed workspace launchers to `run_deslinde.sh` and `open_demo.sh`; updated command references, tests, runtime provenance, and checksums.
+- Kept `Deslinde` as the product name and retained legacy Spanish CLI flag aliases for existing workflows. Scientific rules, model weights, and report contents were not changed.
+
 ## Compatibility and evidence
 
 - `review.py` accepts English flags. Legacy command aliases remain supported for backward compatibility.

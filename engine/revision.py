@@ -28,7 +28,7 @@ def execution_provenance() -> dict:
     """Identify the actual local engine, model and dependency versions per run."""
     root = RAIZ
     files = sorted((root / "engine").rglob("*.py")) + [root / name for name in
-            ("ejecutar_jurado.py", "deslinde.py", "tools/iniciar_qwen_vl_8b.py", "templates/informe.html",
+            ("review.py", "deslinde_cli.py", "tools/start_qwen_vl_8b.py", "templates/informe.html",
              "models/classifier/modelo_oraciones.npz", "models/classifier/modelo_oraciones.json", "requirements.txt")]
     dependencies = {}
     for name in ("numpy", "scipy", "pandas", "openpyxl", "xlrd", "rdata", "pdfplumber", "reportlab", "onnxruntime", "tokenizers"):

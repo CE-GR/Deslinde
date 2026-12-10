@@ -27,7 +27,7 @@ python review.py \
   --agent-budget-usd 0.5
 ```
 
-The advanced `deslinde.py` entry point also supports `--agent-max-steps` and repeated `--agent-claim 'paper_id:number'` flags for fixed pilots. Without an explicit selection, the agent selects eligible unresolved claims up to the configured limit. This is not a review of every unresolved claim. With no key, the auditor records `skipped_missing_key` and finishes locally. `--no-llm` on the advanced entry point is incompatible with enabling Gemini.
+The advanced `deslinde_cli.py` entry point also supports `--agent-max-steps` and repeated `--agent-claim 'paper_id:number'` flags for fixed pilots. Without an explicit selection, the agent selects eligible unresolved claims up to the configured limit. This is not a review of every unresolved claim. With no key, the auditor records `skipped_missing_key` and finishes locally. `--no-llm` on the advanced entry point is incompatible with enabling Gemini.
 
 Generation with `gemini-3-flash-preview` was tested during development. `gemini-3.1-pro-preview` returned HTTP 429 with zero quota. The program does not enable billing or silently substitute models. Using Pro requires quota for that model.
 

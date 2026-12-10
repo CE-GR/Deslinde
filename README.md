@@ -22,8 +22,8 @@ The public interface and documentation are in English. Legacy command-line alias
 
 | Path | Contents |
 |---|---|
-| `review.py` | English entry point for a paper or collection. |
-| `ejecutar_jurado.py` | Compatible judging entry point; accepts English and legacy flags. |
+| `review.py` | Main command-line entry point for a paper or collection; accepts English and legacy flags. |
+| `deslinde_cli.py` | Advanced CLI for fixed Gemini review pilots and extended agent controls. |
 | `engine/` | Ingestion, per-paper review, diagnostics, and collection synthesis. |
 | `engine/verification/` | Statistical calculations and rules linking results to complete claims. |
 | `engine/ai/` | Classifier, passage retrieval, and optional agents. |

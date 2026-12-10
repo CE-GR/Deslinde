@@ -66,7 +66,7 @@ class EnglishPresentationTests(unittest.TestCase):
             self.assertNotIn(' / Resumen', markdown)
 
     def test_english_cli_and_legacy_aliases_share_argument_validation(self):
-        for entry, flags in [('review.py', ['--input','--output']), ('ejecutar_jurado.py', ['--entrada','--salida'])]:
+        for entry, flags in [('review.py', ['--input','--output']), ('review.py', ['--entrada','--salida'])]:
             with tempfile.TemporaryDirectory() as tmp:
                 same = str(Path(tmp))
                 run = subprocess.run([sys.executable, str(PROJECT_ROOT/entry), flags[0], same, flags[1], same], capture_output=True, text=True)

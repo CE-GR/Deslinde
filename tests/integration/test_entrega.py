@@ -33,11 +33,11 @@ class ReleaseBoundaryTests(unittest.TestCase):
     def test_judging_command_rejects_tampered_weights_before_inference(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root/"ejecutar_jurado.py").write_bytes((PROJECT_ROOT/"ejecutar_jurado.py").read_bytes())
+            (root/"review.py").write_bytes((PROJECT_ROOT/"review.py").read_bytes())
             (root/"models/classifier").mkdir(parents=True)
             (root/"models/classifier/modelo_jurado.sha256.json").write_text(json.dumps({"modelo_oraciones.json":"wrong"}))
             (root/"entrada").mkdir()
-            run = subprocess.run([sys.executable, str(root/"ejecutar_jurado.py"),"--entrada",str(root/"entrada"),"--salida",str(root/"salida")], capture_output=True,text=True)
+            run = subprocess.run([sys.executable, str(root/"review.py"),"--entrada",str(root/"entrada"),"--salida",str(root/"salida")], capture_output=True,text=True)
             self.assertNotEqual(run.returncode,0)
             self.assertIn("Missing or modified model",run.stderr)
             self.assertFalse((root/"salida").exists())

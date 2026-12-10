@@ -31,7 +31,7 @@ class ModelActivationTests(unittest.TestCase):
             reports=[]
             for strategy in ('bm25','crossencoder'):
                 out=folder/strategy
-                run=subprocess.run([sys.executable,str(ROOT/'ejecutar_jurado.py'),'--entrada',str(paper),'--salida',str(out),
+                run=subprocess.run([sys.executable,str(ROOT/'review.py'),'--entrada',str(paper),'--salida',str(out),
                                     '--pistas',strategy,'--agente','gemini'],capture_output=True,text=True,env=env,timeout=90)
                 self.assertEqual(run.returncode,0,run.stderr)
                 receipt=json.loads((out/'recibo_jurado.json').read_text())
@@ -55,36 +55,36 @@ class ModelActivationTests(unittest.TestCase):
     def test_requested_missing_neural_model_never_silently_runs_as_bm25(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp);(folder/'paper').mkdir()
-            for name in ('ejecutar_jurado.py','models/classifier/modelo_oraciones.npz',
+            for name in ('review.py','models/classifier/modelo_oraciones.npz',
                          'models/classifier/modelo_oraciones.json','models/classifier/modelo_jurado.sha256.json'):
                 (folder/name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT/name,folder/name)
-            run=subprocess.run([sys.executable,str(folder/'ejecutar_jurado.py'),'--entrada',str(folder/'paper'),
+            run=subprocess.run([sys.executable,str(folder/'review.py'),'--entrada',str(folder/'paper'),
                                 '--salida',str(folder/'out'),'--pistas','crossencoder'],capture_output=True,text=True)
             self.assertNotEqual(run.returncode,0)
             self.assertIn('local model manifest',run.stderr)
             self.assertFalse((folder/'out').exists())
 
-    @unittest.skipUnless((ROOT.parent/'ejecutar_deslinde.sh').is_file(),'Workspace launcher not distributed here')
+    @unittest.skipUnless((ROOT.parent/'run_deslinde.sh').is_file(),'Workspace launcher not distributed here')
     def test_launcher_selects_modes_and_preserves_paths_with_spaces(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder=Path(tmp);launcher=folder/'ejecutar_deslinde.sh'
+            folder=Path(tmp);launcher=folder/'run_deslinde.sh'
             shutil.copy2(ROOT.parent/launcher.name,launcher)
             binary=folder/'entrega_jurado_final/validacion_entorno/.venv/bin/python';binary.parent.mkdir(parents=True)
             binary.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n');binary.chmod(0o755)
-            for mode,subdir,agent in [('local','deslinde','none'),('ligero','entrega_jurado_final/deslinde','none'),('gemini','deslinde','gemini'),('qwen','deslinde','qwen')]:
-                run=subprocess.run(['bash',str(launcher),'--modo',mode,'paper with spaces','output with spaces'],capture_output=True,text=True)
+            for mode,agent in [('local','none'),('lightweight','none'),('gemini','gemini'),('qwen','qwen')]:
+                run=subprocess.run(['bash',str(launcher),'--mode',mode,'paper with spaces','output with spaces'],capture_output=True,text=True)
                 self.assertEqual(run.returncode,0,run.stderr);args=run.stdout.splitlines()
-                self.assertIn(str(folder/subdir/'ejecutar_jurado.py'),args)
-                self.assertEqual(args[args.index('--entrada')+1],'paper with spaces')
-                self.assertEqual(args[args.index('--salida')+1],'output with spaces')
-                self.assertEqual(args[args.index('--agente')+1],agent)
-                if mode!='ligero':self.assertEqual(args[args.index('--pistas')+1],'crossencoder')
+                self.assertIn(str(folder/'deslinde'/'review.py'),args)
+                self.assertEqual(args[args.index('--input')+1],'paper with spaces')
+                self.assertEqual(args[args.index('--output')+1],'output with spaces')
+                self.assertEqual(args[args.index('--agent')+1],agent)
+                if mode!='lightweight':self.assertEqual(args[args.index('--retriever')+1],'crossencoder')
 
-    @unittest.skipUnless((ROOT.parent/'abrir_demo.sh').is_file(),'Workspace viewer launcher not distributed here')
+    @unittest.skipUnless((ROOT.parent/'open_demo.sh').is_file(),'Workspace viewer launcher not distributed here')
     def test_viewer_opens_latest_completed_run_not_static_or_partial_report(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder=Path(tmp);launcher=folder/'abrir_demo.sh'
+            folder=Path(tmp);launcher=folder/'open_demo.sh'
             shutil.copy2(ROOT.parent/launcher.name,launcher)
             binary=folder/'entrega_jurado_final/validacion_entorno/.venv/bin/python';binary.parent.mkdir(parents=True)
             binary.symlink_to(sys.executable)

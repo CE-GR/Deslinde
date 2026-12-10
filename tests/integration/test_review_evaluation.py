@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from tools.evaluar_revision import metrics, validate
+from tools.evaluate_review import metrics, validate
 
 
 class ReviewerBenchmarkTests(unittest.TestCase):

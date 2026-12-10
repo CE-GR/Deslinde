@@ -72,7 +72,7 @@ from engine.ai.clasificador import (
     ollama_ready,
 )
 from engine.ingesta import PaperBundle, TableArtifact, clean_ws, ocr_corruption_score, ocr_pdf_page
-from engine.ai.entrenar_clasificador import BACKGROUND_CUE_RE, NULL_RESULT_RE, OWN_CLAIM_CUE_RE, RESULT_VERBS_RE
+from engine.ai.train_classifier import BACKGROUND_CUE_RE, NULL_RESULT_RE, OWN_CLAIM_CUE_RE, RESULT_VERBS_RE
 
 VALID_VERDICTS = ("Verificado", "Contradicho", "No se puede evaluar")
 VALID_RECOMMENDATIONS = ("Accept", "Minor revision", "Major revision", "Reject")

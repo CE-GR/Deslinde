@@ -14,7 +14,7 @@ Classifier weights occupy 857,359 bytes. `models/classifier/modelo_jurado.sha256
 
 ## Classifier training
 
-PubMed 20k RCT contributed 179,790 training sentences and CSAbstruct 7,860: 187,650 in total, plus 144 synthetic editorial-text anchors. Development compared logistic regression with an MLP; the distributed weights belong to logistic regression. Search metadata, splits, and results are in `models/classifier/modelo_oraciones.json`; training code is in `engine/ai/entrenar_clasificador.py`.
+PubMed 20k RCT contributed 179,790 training sentences and CSAbstruct 7,860: 187,650 in total, plus 144 synthetic editorial-text anchors. Development compared logistic regression with an MLP; the distributed weights belong to logistic regression. Search metadata, splits, and results are in `models/classifier/modelo_oraciones.json`; training code is in `engine/ai/train_classifier.py`.
 
 Official test results influenced later iterations. Consequently, stored classification metrics are exploratory. Finding-identification F1 does not measure scientific-verdict accuracy. Lexical contamination screening cannot detect all paraphrases or contamination in pretrained models.
 
@@ -51,7 +51,7 @@ Google `gemini-3-flash-preview` ran on three unresolved claims without adding fu
 
 ## Local activation
 
-The workspace launcher `./ejecutar_deslinde.sh` runs the classifier and Cross-Encoder on CPU, plus local Qwen3-VL-8B for compatible unresolved claims, up to five claims and twelve calls. `--modo local` omits Qwen; `--modo ligero` uses the previous lightweight BM25 delivery; `--modo gemini` requests Google's agent with an environment key. This workspace-only launcher and large Qwen weights are not required for a standalone clone: use `review.py` as documented in the README.
+The workspace launcher `./run_deslinde.sh` runs the classifier and Cross-Encoder on CPU, plus local Qwen3-VL-8B for compatible unresolved claims, up to five claims and twelve calls. `--mode local` omits Qwen; `--mode lightweight` uses the previous lightweight BM25 delivery; `--mode gemini` requests Google's agent with an environment key. This workspace-only launcher and large Qwen weights are not required for a standalone clone: use `review.py` as documented in the README.
 
 The experimental visual reader remains separate from the agent, which works with extracted text. The viewer and receipt record local inference and tokens separately from API tokens.
 
