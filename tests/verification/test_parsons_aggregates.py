@@ -3,8 +3,8 @@ from types import SimpleNamespace as NS
 
 import pandas as pd
 
-from engine.ingesta import EvidenceRegistry, PageRecord, TableArtifact
-from engine.verification.mediciones import NO, OPEN, YES
+from engine.ingestion import EvidenceRegistry, PageRecord, TableArtifact
+from engine.verification.measurements import NO, OPEN, YES
 from engine.verification.parsons_aggregates import (total_idh1_aggregate_components,
                                 COPY_NUMBER_CLAIM, copy_number_main_table_components,
                                 secondary_idh1_binomial_components,

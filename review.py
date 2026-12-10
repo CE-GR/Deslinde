@@ -43,11 +43,11 @@ def main():
     if outgoing.exists() and any(outgoing.iterdir()):
         parser.error("The output contains files; use a new directory to preserve each run.")
     classifier_dir = root / "models" / "classifier"
-    lock_path = classifier_dir / "modelo_jurado.sha256.json"
+    lock_path = classifier_dir / "classifier_manifest.json"
     if not lock_path.is_file():
-        parser.error("Missing modelo_jurado.sha256.json; download the complete package.")
+        parser.error("Missing classifier_manifest.json; download the complete package.")
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
-    for name in ("modelo_oraciones.json", "modelo_oraciones.npz"):
+    for name in ("sentence_classifier.json", "sentence_classifier.npz"):
         path = classifier_dir / name
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != lock.get(name):
             parser.error(f"Missing or modified model: {name}. Restore the weights from this release.")
@@ -77,7 +77,7 @@ def main():
                        else 'no key: continuing locally.' if requested_agent else 'disabled.'),flush=True)
     print("Deslinde: loading weights and reviewing local files…", flush=True)
     started = time.monotonic()
-    from engine.revision import run_collection_audit
+    from engine.review_engine import run_collection_audit
     use_agent = args.agente == 'gemini' or (args.agente == 'auto' and bool(os.environ.get('GEMINI_API_KEY','').strip()))
     config = dict(model=args.gemini_modelo,max_claims=args.agente_max_reclamos,max_calls=args.agente_max_llamadas,
                   max_estimated_usd=args.agente_presupuesto_usd) if use_agent else None

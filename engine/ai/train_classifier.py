@@ -26,7 +26,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-from engine.rutas import CLASIFICADOR, RAIZ
+from engine.paths import CLASIFICADOR, RAIZ
 from typing import Any
 
 import numpy as np
@@ -39,8 +39,8 @@ CLASSES = ("finding", "background", "method", "other")
 NATIVE_CLASSES = ("result", "conclusion", "background", "method", "other")
 
 DEFAULT_DATA_ROOT = RAIZ.parent / "training_data"
-NPZ_MODEL_PATH = CLASIFICADOR / "modelo_oraciones.npz"
-JSON_META_PATH = CLASIFICADOR / "modelo_oraciones.json"
+NPZ_MODEL_PATH = CLASIFICADOR / "sentence_classifier.npz"
+JSON_META_PATH = CLASIFICADOR / "sentence_classifier.json"
 
 # Filtro heurístico auxiliar; no sustituye la auditoría de solapamiento lexical independiente.
 HACKATHON_EXCLUSION_PATTERNS = re.compile(

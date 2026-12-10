@@ -22,6 +22,12 @@ This update translates the public website, README, model/source documentation, G
 - Renamed workspace launchers to `run_deslinde.sh` and `open_demo.sh`; updated command references, tests, runtime provenance, and checksums.
 - Kept `Deslinde` as the product name and retained legacy Spanish CLI flag aliases for existing workflows. Scientific rules, model weights, and report contents were not changed.
 
+## v16.3.5 complete English paths
+
+- Renamed remaining Python modules, verification modules, test modules, the HTML template, and model metadata/artifacts to English filenames. The model weight bytes remain unchanged.
+- Updated all Python imports, runtime provenance paths, metadata references, launcher docs, and model manifests. Retained the official paper evidence paths and source quotations verbatim.
+- The public CLI, model folders, source modules, test paths, model assets, and Git commit subjects now use English names.
+
 ## Compatibility and evidence
 
 - `review.py` accepts English flags. Legacy command aliases remain supported for backward compatibility.

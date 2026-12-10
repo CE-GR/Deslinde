@@ -7,9 +7,9 @@ import sys
 import tempfile
 import unittest
 from engine.english import english_presentation, english_text
-from engine.revision import run_collection_audit
+from engine.review_engine import run_collection_audit
 from tests.fixtures import new_paper
-from tests.rutas import PROJECT_ROOT
+from tests.paths import PROJECT_ROOT
 
 
 class EnglishPresentationTests(unittest.TestCase):

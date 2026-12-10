@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pandas as pd
 
-from engine.ingesta import EvidenceRegistry, TableArtifact
-from engine.verificador import ClaimAudit
+from engine.ingestion import EvidenceRegistry, TableArtifact
+from engine.verifier import ClaimAudit
 
 
 def make_pdf_text_bytes(text: str) -> bytes:

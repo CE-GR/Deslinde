@@ -1,13 +1,13 @@
 """Tests for checking Cortez et al.'s abstract summary against Table 2."""
 import unittest
-from tests.rutas import DATA_ROOT, requiere_datos
+from tests.paths import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
-from engine.ingesta import ingest_paper_folder
-from engine.ai.clasificador import ScientificSentenceClassifier
-from engine.verification.mediciones import NO, OPEN, YES
-from engine.verification.resultados_tabulares import wine_svm_superiority_components
-from engine.verificador import build_paper_claims
+from engine.ingestion import ingest_paper_folder
+from engine.ai.sentence_classifier import ScientificSentenceClassifier
+from engine.verification.measurements import NO, OPEN, YES
+from engine.verification.tabular_results import wine_svm_superiority_components
+from engine.verifier import build_paper_claims
 
 
 PAPER = DATA_ROOT / "prueba_externa_20261209/01_Cortez_2009_Wine"
@@ -50,7 +50,7 @@ class WineTable2Tests(unittest.TestCase):
         cls.source = cls.bundle.registry.register_citation(cls.bundle.main_pdf.rel_path, "p.1 Abstract")
 
     def evaluate(self, text=TABLE):
-        with patch("engine.verification.resultados_tabulares.pdfplumber.open", return_value=FakePdf(FakePage(text))):
+        with patch("engine.verification.tabular_results.pdfplumber.open", return_value=FakePdf(FakePage(text))):
             return wine_svm_superiority_components(CLAIM, self.bundle, self.source)
 
     def test_abstract_summary_matches_all_predictive_rows(self):

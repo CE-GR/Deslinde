@@ -2,8 +2,8 @@
 from decimal import Decimal, ROUND_HALF_UP
 import re
 
-from engine.verification.estadistica_tabular import data_citation
-from engine.verification.mediciones import Component, NO, OPEN, YES
+from engine.verification.tabular_statistics import data_citation
+from engine.verification.measurements import Component, NO, OPEN, YES
 from scipy.stats import binom, binomtest
 
 

@@ -1,15 +1,15 @@
 """Release boundaries: source pointers cannot become scientific evidence."""
 import json
 from pathlib import Path
-from tests.rutas import PROJECT_ROOT
+from tests.paths import PROJECT_ROOT
 import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
 
-from engine.coleccion import rubric_verdict
-from engine.recursos_citados import discover_resources
+from engine.collection import rubric_verdict
+from engine.cited_resources import discover_resources
 
 
 class ReleaseBoundaryTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class ReleaseBoundaryTests(unittest.TestCase):
             root = Path(tmp)
             (root/"review.py").write_bytes((PROJECT_ROOT/"review.py").read_bytes())
             (root/"models/classifier").mkdir(parents=True)
-            (root/"models/classifier/modelo_jurado.sha256.json").write_text(json.dumps({"modelo_oraciones.json":"wrong"}))
+            (root/"models/classifier/classifier_manifest.json").write_text(json.dumps({"sentence_classifier.json":"wrong"}))
             (root/"entrada").mkdir()
             run = subprocess.run([sys.executable, str(root/"review.py"),"--entrada",str(root/"entrada"),"--salida",str(root/"salida")], capture_output=True,text=True)
             self.assertNotEqual(run.returncode,0)

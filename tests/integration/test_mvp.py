@@ -11,12 +11,12 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from engine.ai.clasificador import ScientificSentenceClassifier, decompose_compound_claim
-from engine.coleccion import synthesize_collection
-from engine.revision import run_collection_audit
+from engine.ai.sentence_classifier import ScientificSentenceClassifier, decompose_compound_claim
+from engine.collection import synthesize_collection
+from engine.review_engine import run_collection_audit
 from engine.ai.train_classifier import csabstruct_unique_abstracts_by_split
-from engine.ingesta import EvidenceRegistry, PdfArtifact, PageRecord, PaperBundle, TableArtifact, audit_code_file, ingest_paper_folder, run_python_sandboxed
-from engine.verificador import NON_FINDING_RE, audit_cited_table_claim, audit_tabular_data, build_paper_claims, cited_table_pdf_pages, is_figure_axis_or_banner_noise, parse_number_tokens, parse_reported_range, referenced_table_artifacts, review_paper
+from engine.ingestion import EvidenceRegistry, PdfArtifact, PageRecord, PaperBundle, TableArtifact, audit_code_file, ingest_paper_folder, run_python_sandboxed
+from engine.verifier import NON_FINDING_RE, audit_cited_table_claim, audit_tabular_data, build_paper_claims, cited_table_pdf_pages, is_figure_axis_or_banner_noise, parse_number_tokens, parse_reported_range, referenced_table_artifacts, review_paper
 
 
 class DeslindeFinalTests(unittest.TestCase):
@@ -293,7 +293,7 @@ class DeslindeFinalTests(unittest.TestCase):
             marker = root / "executed.txt"
             script = root / "probe.py"
             script.write_text(f"from pathlib import Path\nPath({str(marker)!r}).write_text('executed')\n")
-            with patch("engine.ingesta.shutil.which", return_value=None):
+            with patch("engine.ingestion.shutil.which", return_value=None):
                 result = run_python_sandboxed(script, "probe.py", root, timeout_s=2)
             self.assertFalse(result["ran"])
             self.assertFalse(marker.exists())
@@ -452,7 +452,7 @@ class DeslindeFinalTests(unittest.TestCase):
     def test_unseen_private_collection_adversarial_errors(self):
         """Simula una colección privada inédita del jurado con errores plantados de expresión,
         tablas renombradas compartidas y afirmaciones opuestas entre artículos."""
-        from engine.verificador import value_matches
+        from engine.verifier import value_matches
 
         # Regresión: 0.5 nunca debe emparejarse con el entero 1 o 5 (ej. '5% SDS')
         self.assertFalse(value_matches(0.5, 1.0, 0))
@@ -525,7 +525,7 @@ class DeslindeFinalTests(unittest.TestCase):
             self.assertIn("OCR", rev.claims[0].rationale)
 
     def test_prose_statcheck_and_grim_detect_internal_contradictions(self):
-        from engine.verificador import check_claim_prose_consistency
+        from engine.verifier import check_claim_prose_consistency
         # CI cruza 1.0 pero declara P = 0.002
         err_ci = check_claim_prose_consistency("The Wald hazard ratio was 1.32 (95% CI, 0.88 to 1.98; P = 0.002).")
         self.assertIsNotNone(err_ci)
@@ -564,7 +564,7 @@ class DeslindeFinalTests(unittest.TestCase):
         self.assertFalse(is_figure_axis_or_banner_noise(valid_fig_claim))
 
     def test_statcheck_notation_and_invalid_domains(self):
-        from engine.verificador import check_claim_prose_consistency as check
+        from engine.verifier import check_claim_prose_consistency as check
         for text in (
             "We found F(2, 45) = 1.05, P = 1e-5.",
             "We found chi2(3) = 1.2, P <= 2E-4.",
@@ -580,15 +580,15 @@ class DeslindeFinalTests(unittest.TestCase):
                 self.assertIsNotNone(check(text))
 
     def test_pdf_superscript_pvalues_are_not_read_as_ten(self):
-        from engine.verificador import check_claim_prose_consistency as check
+        from engine.verifier import check_claim_prose_consistency as check
         for p in ("10−47", "10-47", "10⁻⁴⁷", "10^{-47}", "3 × 10^-47", "3 × 10⁻⁴⁷"):
             with self.subTest(p=p):
                 self.assertIsNone(check(f"We localized the source in 63% of patients (P < {p}, one-sided binomial test)."))
                 self.assertIsNotNone(check(f"We found F(2, 45) = 1.05, P = {p}."))
 
     def test_inferential_passage_needs_more_than_matching_summary(self):
-        from engine.ai.clasificador import ClassifiedSentence
-        from engine.verificador import VerifiedFact
+        from engine.ai.sentence_classifier import ClassifiedSentence
+        from engine.verifier import VerifiedFact
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "paper.pdf").write_bytes(make_pdf_text_bytes("Inference study\nAbstract\nWe found an effect in 40 subjects."))
@@ -606,7 +606,7 @@ class DeslindeFinalTests(unittest.TestCase):
                 self.assertEqual(claims[0].verdict, "No se puede evaluar")
 
     def test_statcheck_abstains_for_incompatible_assumptions(self):
-        from engine.verificador import check_claim_prose_consistency as check
+        from engine.verifier import check_claim_prose_consistency as check
         for text in (
             "The hazard ratio was 1.32 (95% CI, 0.88 to 1.98; P = 0.002).",
             "The weighted response rate was 34.2% of 18 participants.",
@@ -628,7 +628,7 @@ class DeslindeFinalTests(unittest.TestCase):
         # 384 casos de referencia, calculados con distribuciones independientes
         # de la extracción textual, y 64 cambios deliberados del valor P.
         from scipy import stats
-        from engine.verificador import check_claim_prose_consistency as check
+        from engine.verifier import check_claim_prose_consistency as check
         for df in (5, 10, 25, 50):
             for i in range(1, 25):
                 t = i / 4
@@ -664,7 +664,7 @@ class DeslindeFinalTests(unittest.TestCase):
         ))
 
     def test_claim_recovery_preserves_conditions_and_all_candidates(self):
-        from engine.ai.clasificador import ClassifiedSentence
+        from engine.ai.sentence_classifier import ClassifiedSentence
         def classifier(text, page, total_pages, section):
             return ClassifiedSentence(text, page, section, "finding", .9, True, False, text, "")
         with tempfile.TemporaryDirectory() as tmp:
@@ -684,8 +684,8 @@ class DeslindeFinalTests(unittest.TestCase):
             self.assertEqual(selection["duplicate_candidates_removed"], 1)
 
     def test_partial_matches_do_not_verify_whole_passage(self):
-        from engine.ai.clasificador import ClassifiedSentence
-        from engine.verificador import VerifiedFact
+        from engine.ai.sentence_classifier import ClassifiedSentence
+        from engine.verifier import VerifiedFact
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "paper.pdf").write_bytes(make_pdf_text_bytes("Scope Study\nAbstract\nWe found an effect in 40 subjects."))

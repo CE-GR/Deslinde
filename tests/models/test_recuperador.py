@@ -1,14 +1,14 @@
 from dataclasses import asdict
-from tests.rutas import PROJECT_ROOT
+from tests.paths import PROJECT_ROOT
 from types import SimpleNamespace
 import unittest
 from tests.fixtures import retrieval_bundle
 
 import numpy as np
 
-from engine.ai.pistas_evidencia import candidate_catalogue, eligible_candidates, add_evidence_leads, compatible_conditions
-from engine.ai.recuperador_evidencia import EvidenceRetriever, lexical_scores, features
-from engine.verificador import ClaimAudit
+from engine.ai.evidence_leads import candidate_catalogue, eligible_candidates, add_evidence_leads, compatible_conditions
+from engine.ai.evidence_retriever import EvidenceRetriever, lexical_scores, features
+from engine.verifier import ClaimAudit
 
 
 class RetrievalTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class RetrievalTests(unittest.TestCase):
     def test_downloaded_onnx_models_smoke(self):
         try:import onnxruntime,tokenizers
         except ImportError:self.skipTest('Optional runtime absent')
-        from engine.ai.recuperador_evidencia import LocalEncoder
+        from engine.ai.evidence_retriever import LocalEncoder
         encoder=LocalEncoder('minilm')
         self.assertEqual(encoder.inference_stats['onnx_batches'],0)
         encoder.encode([])

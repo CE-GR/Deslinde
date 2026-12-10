@@ -61,7 +61,7 @@ From the repository root, use the same Python environment:
 To run one group, replace `-s tests` with, for example, `-s tests/models`. To check the synthetic Verified contract alone:
 
 ```bash
-.venv/bin/python -m unittest tests.verification.test_contrato_verified.VerificationContractTests -v
+.venv/bin/python -m unittest tests.verification.test_verified_contract.VerificationContractTests -v
 ```
 
 Tests look for papers under `../Data/`. If your complete collections are elsewhere, set `DESLINDE_TEST_DATA` to the directory containing `AI_Robotix_Hackathon_Papers/`, `prueba_externa_20261209/`, and `reserva_fisher_20261209/`. In a standalone clone, unittest reports tests skipped because papers, optional models, or local launchers are unavailable. When you explicitly configure the data directory, a missing required collection is reported as an error.

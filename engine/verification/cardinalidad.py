@@ -6,8 +6,8 @@ import re
 import numpy as np
 import pandas as pd
 
-from engine.verification.estadistica_tabular import SAMPLE_N, clean, data_citation, source_page
-from engine.verification.mediciones import Component, NO, OPEN, YES
+from engine.verification.tabular_statistics import SAMPLE_N, clean, data_citation, source_page
+from engine.verification.measurements import Component, NO, OPEN, YES
 
 HEADER = re.compile(r"Number of (?:(possible)|(distinct observed|observed distinct|unique observed)) values", re.I)
 SCOPE = re.compile(r"Although (\d+) different (?P<units>[a-z]+) were simulated, in some cases the output "

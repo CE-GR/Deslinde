@@ -156,7 +156,7 @@ def score_archive(archive, benchmark, destination):
     (destination / "model_predictions.csv").write_bytes(prediction_bytes)
     (destination / "manifest_corrida.json").write_bytes(manifest_bytes)
     (destination / "resultado.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-    render_report(result, destination / "informe.html")
+    render_report(result, destination / "review_report.html")
     return result
 
 

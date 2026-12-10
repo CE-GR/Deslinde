@@ -1,11 +1,11 @@
 """Regression checks for Cortez et al. Table 3 prose/table consistency."""
 import unittest
-from tests.rutas import DATA_ROOT, requiere_datos
+from tests.paths import DATA_ROOT, requiere_datos
 from unittest.mock import patch
 
-from engine.ingesta import ingest_paper_folder
-from engine.verification.mediciones import NO, OPEN, YES
-from engine.verification.resultados_tabulares import wine_table3_components
+from engine.ingestion import ingest_paper_folder
+from engine.verification.measurements import NO, OPEN, YES
+from engine.verification.tabular_results import wine_table3_components
 
 
 PAPER = DATA_ROOT / "prueba_externa_20261209/01_Cortez_2009_Wine"
@@ -62,7 +62,7 @@ class WineTable3Tests(unittest.TestCase):
         cls.source = cls.bundle.registry.register_citation(cls.bundle.main_pdf.rel_path, "p.5 Table 3")
 
     def evaluate(self, page):
-        with patch("engine.verification.resultados_tabulares.pdfplumber.open", return_value=FakePdf(page)):
+        with patch("engine.verification.tabular_results.pdfplumber.open", return_value=FakePdf(page)):
             return wine_table3_components(CLAIM, self.bundle, self.source)
 
     def test_recalculates_reported_white_precisions_from_confusion_matrix(self):

@@ -2,7 +2,7 @@
 """Advanced command-line interface for Deslinde."""
 import sys
 
-from engine.revision import execution_provenance, main, run_collection_audit
+from engine.review_engine import execution_provenance, main, run_collection_audit
 
 if __name__ == "__main__":
     try:
