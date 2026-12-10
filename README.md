@@ -29,12 +29,16 @@ The public interface and documentation are in English. Legacy command-line alias
 | `engine/ai/` | Classifier, passage retrieval, and optional agents. |
 | `models/` | Classifier weights, ONNX retrievers, English OCR data, and provenance manifests. |
 | `templates/` | HTML report viewer. |
-| `tools/` | Review evaluation and optional Qwen startup utilities. |
+| `tools/` | Review evaluation, optional Qwen installation, and model startup utilities. |
 | `tests/` | Verification, paper, model, and integration tests. |
 | `docs/`, `licenses/` | Technical documentation, provenance, and third-party licenses. |
 | `website/` | React/Vite source for the public presentation website. |
 
 See the [Gemini guide](docs/GEMINI.md) to use Google's optional agent. The default documented command runs the classifier and Cross-Encoder locally.
+
+### Optional local Qwen agent
+
+To install the pinned Qwen3-VL-8B files and compatible llama.cpp runtime, run `python3 tools/install_qwen.py`. This explicit download requires about 6.2 GB and verifies each file with SHA-256. It supports Linux x86_64 with Vulkan; the default review never downloads or starts Qwen. See the [Qwen setup guide](docs/QWEN_SETUP.md). Enable it after installation with `python3 review.py --input /path/to/paper-folder --agent qwen --output output/qwen-review`.
 
 ## Verification contract
 

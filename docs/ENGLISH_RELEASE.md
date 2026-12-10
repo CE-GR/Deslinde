@@ -32,6 +32,12 @@ This update translates the public website, README, model/source documentation, G
 
 - Translated the optional reviewer-kit evaluator's CLI, errors, HTML report, and output filenames to English. Original input labels and supplied evidence files remain intact.
 
+## v16.3.7 optional Qwen installer
+
+- Added an explicit downloader for the official Qwen3-VL-8B Q4_K_M model, F16 projector, and pinned llama.cpp Vulkan runtime. It resumes downloads, checks pinned sizes and SHA-256 hashes, and writes only under the ignored `models/qwen/` directory.
+- Added `--check`, setup documentation, and runtime-manifest compatibility for fresh installations and the earlier workstation layout. Qwen remains opt-in; the normal review command does not download or start it.
+- The local Qwen installation was checked against the pinned revision and file hashes. The full test suite was not run for this optional setup addition.
+
 ## Compatibility and evidence
 
 - `review.py` accepts English flags. Legacy command aliases remain supported for backward compatibility.

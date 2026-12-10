@@ -27,13 +27,13 @@ Public availability does not automatically grant permission for every use. This 
 
 ## Models and corpora evaluated during development
 
-The source package does not require Qwen. The developer workstation's `qwen` mode uses the installed 8B model as a bounded text tool agent. Enabling it is not claimed to improve scientific accuracy.
+The source package does not require Qwen. Its optional `review.py --agent qwen` mode uses the installed 8B model as a bounded text tool agent. Enabling it is not claimed to improve scientific accuracy.
 
 | Model | Recorded version or revision | Use and result |
 |---|---|---|
 | Qwen2.5 | `qwen2.5:1.5b`, local Ollama | Selection/reading baseline. The historic tag does not establish an exact reproducible digest here. Not used by the judging command. |
 | Qwen3-VL-4B-Instruct | revision `1cd86afb9a95c410a6038ab3b40d8b578c892266`, Q4_K_M, F16 projector | Reading/statistical-proposal pilot; count and hypothesis errors were observed. |
-| Qwen3-VL-8B-Instruct | revision `f982a07559d4a2f6c8744d840bf6fccab30eea96`, Q4_K_M, F16 projector | Reading/transcription pilots; also the workstation launcher's local agent. Proposes actions; the deterministic contract controls verdict changes. |
+| Qwen3-VL-8B-Instruct | official Qwen GGUF revision `f982a07559d4a2f6c8744d840bf6fccab30eea96`, Q4_K_M, F16 projector | Optional local agent. Proposes actions; the deterministic contract controls verdict changes. Install with `tools/install_qwen.py`; files are SHA-256 checked and not bundled. |
 | llama.cpp | `b12977`, local Vulkan | Runtime for optional VL readers. |
 | `cross-encoder/ms-marco-MiniLM-L6-v2` | `233902d25c440f23af6f7d6e94d2946bac0bee0a`, quantized ONNX | Rank local leads; the older lightweight package substitutes BM25 without changing verdicts. |
 | `sentence-transformers/all-MiniLM-L6-v2` | `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, quantized ONNX | Experimental retrieval. |
@@ -51,7 +51,7 @@ Google `gemini-3-flash-preview` ran on three unresolved claims without adding fu
 
 ## Local activation
 
-The workspace launcher `./run_deslinde.sh` runs the classifier and Cross-Encoder on CPU, plus local Qwen3-VL-8B for compatible unresolved claims, up to five claims and twelve calls. `--mode local` omits Qwen; `--mode lightweight` uses the previous lightweight BM25 delivery; `--mode gemini` requests Google's agent with an environment key. This workspace-only launcher and large Qwen weights are not required for a standalone clone: use `review.py` as documented in the README.
+The packaged CLI `review.py --agent qwen` explicitly requests Qwen for compatible unresolved claims, subject to the claim and call limits. `--agent none` keeps the review local without an agent; `--agent gemini` requests Google's API agent. The developer workspace also has a convenience launcher, but it is not required for a standalone clone.
 
 The experimental visual reader remains separate from the agent, which works with extracted text. The viewer and receipt record local inference and tokens separately from API tokens.
 

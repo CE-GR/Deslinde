@@ -131,7 +131,11 @@ def qwen_server(out_dir):
     qwen_dir = root / 'models' / 'qwen'
     model_dir = qwen_dir / 'Qwen3-VL-8B-Instruct'
     manifest = json.loads((model_dir/'manifest.json').read_text())
-    binary = qwen_dir / Path(manifest['runtime_path']).relative_to('modelos_locales')
+    runtime_path = Path(manifest['runtime_path'])
+    # Accept the earlier workstation manifest as well as the English package path.
+    if runtime_path.parts and runtime_path.parts[0] == 'modelos_locales':
+        runtime_path = Path(*runtime_path.parts[1:])
+    binary = qwen_dir / runtime_path
     # Verify actual installed weights and runtime before giving the model name.
     print('Qwen: checking local weights and runtime…', flush=True)
     for path, expected in [(binary, manifest['runtime_binary_sha256'])] + [
