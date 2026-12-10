@@ -23,11 +23,13 @@ class EnglishPresentationTests(unittest.TestCase):
             'calculation': 'La tabla/cálculo local da 70.47% para breast, no la cifra indicada en el pasaje.',
             'rationale': 'Falta reproducir la comparación externa.',
             'value': 70.47,
+            'collection_root': '/tmp/datos de pacientes',
+            'document_path': '/tmp/Localización de pacientes.pdf',
         }
         original = copy.deepcopy(source)
         translated = english_presentation(source)
         self.assertEqual(source, original)
-        for key in ('verdict', 'claim_text', 'context', 'citations', 'columns', 'value'):
+        for key in ('verdict', 'claim_text', 'context', 'citations', 'columns', 'value', 'collection_root', 'document_path'):
             self.assertEqual(translated[key], original[key])
         self.assertEqual(translated['rationale'], 'The external comparison still requires reproduction.')
         self.assertIn('70.47%', translated['calculation'])
