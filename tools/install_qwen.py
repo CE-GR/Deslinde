@@ -205,7 +205,7 @@ def main() -> None:
     manifest = verify_install() if args.check else install()
     print(f"Qwen ready: {MODEL_DIR}")
     print(f"Pinned revision: {manifest['model_revision']}")
-    print("Enable it with: ./run_deslinde.sh --mode qwen")
+    print("Enable it with: .venv/bin/python review.py --input /path/to/paper-folder --output output/qwen-review --agent qwen")
 
 
 if __name__ == "__main__":

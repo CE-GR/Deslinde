@@ -85,7 +85,7 @@ class ExecutionDiagnosticTests(unittest.TestCase):
 
     def test_module_has_no_development_profile_dependencies(self):
         from engine import run_diagnostics
-        text=Path(diagnostico_ejecucion.__file__).read_text()
+        text=Path(run_diagnostics.__file__).read_text()
         for forbidden in ['diagnostico58','Meigs','Cohen','Parsons','Strittmatter','Mathys','/home/brau','AI_Robotix_Hackathon_Papers']:
             self.assertNotIn(forbidden,text)
 
