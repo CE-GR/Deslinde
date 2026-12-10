@@ -6,5 +6,10 @@ Data/
 resultados/
 output/
 
-# Pesos y runtime opcionales instalados en cada equipo.
+# Optional weights and runtimes installed per workstation.
 /modelos/qwen
+
+# Website dependencies and production artifacts.
+website/node_modules/
+website/dist/
+.env.*

@@ -231,10 +231,10 @@ def run_agent_reviews(bundles,reviews,out_dir,*,model=None,max_claims=5,max_step
     selected,selection=select_claims(bundles,reviews,LocalTools,max_claims,claim_ids)
     directory=Path(out_dir)/('agente_'+provider);directory.mkdir(parents=True,exist_ok=True)
     (Path(out_dir)/'seleccion_agente.json').write_text(json.dumps(selection,ensure_ascii=False,indent=2),encoding='utf-8')
-    print(f"{provider.title()}: {selection['claims_considered']} pendientes examinados; {selection['claims_eligible']} compatibles; {len(selected)} seleccionados.",flush=True)
+    print(f"{provider.title()}: {selection['claims_considered']} unresolved claims examined; {selection['claims_eligible']} compatible; {len(selected)} selected.",flush=True)
     runtime=None;records=[];per_paper={}
     if not selected:
-        print(f"{provider.title()}: sin operaciones compatibles pendientes; no se carga ni consulta el modelo.",flush=True)
+        print(f"{provider.title()}: no compatible unresolved operations; the model will not be loaded or queried.",flush=True)
         from motor.ia.gemini_cliente import DEFAULT_MODEL
         summary=dict(provider='local llama.cpp' if provider=='qwen' else 'Google Gemini API',
                      model_requested='Qwen3-VL-8B-Instruct-Q4_K_M' if provider=='qwen' else model or DEFAULT_MODEL,
@@ -252,7 +252,7 @@ def run_agent_reviews(bundles,reviews,out_dir,*,model=None,max_claims=5,max_step
         with server as runtime:
             for bundle,claim,assessment in selected:
                 if client.stopped or client.calls>=max_calls:break
-                print(f"{provider.title()}: {bundle.paper_id}, afirmación {claim.number}; herramientas {assessment['operations']}",flush=True)
+                print(f"{provider.title()}: {bundle.paper_id}, claim {claim.number}; tools {assessment['operations']}",flush=True)
                 before=client.summary();cost_before=client.estimated_cost_usd;claim_started=time.monotonic()
                 record=run_claim_agent(bundle,claim,client,max_steps=max_steps,assessment=assessment)
                 usage=per_paper.setdefault(bundle.paper_id,{'seconds':0.0,'requests_attempted':0,

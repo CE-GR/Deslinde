@@ -39,7 +39,7 @@ class ReleaseBoundaryTests(unittest.TestCase):
             (root/"entrada").mkdir()
             run = subprocess.run([sys.executable, str(root/"ejecutar_jurado.py"),"--entrada",str(root/"entrada"),"--salida",str(root/"salida")], capture_output=True,text=True)
             self.assertNotEqual(run.returncode,0)
-            self.assertIn("Modelo ausente o modificado",run.stderr)
+            self.assertIn("Missing or modified model",run.stderr)
             self.assertFalse((root/"salida").exists())
 
     def test_official_labels(self):

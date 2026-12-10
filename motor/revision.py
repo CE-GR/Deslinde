@@ -161,35 +161,35 @@ def run_collection_audit(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Deslinde Final: revisa colecciones científicas offline, recalcula datos/código y emite dosieres con trazabilidad verificada."
+        description="Deslinde: review scientific collections offline, recalculate results, and produce traceable dossiers."
     )
-    parser.add_argument("--coleccion", type=Path, help="Carpeta con artículos científicos o carpeta de un estudio individual.")
-    parser.add_argument("--salida", type=Path, default=RAIZ / "output", help="Directorio de salida para dosieres e informe.")
-    parser.add_argument("--modelo", default=None, help="Modelo opcional en Ollama local (ej. qwen2.5:1.5b) para filtrar oraciones.")
-    parser.add_argument("--ia", action="store_true", help="Exigir que Ollama local esté activo con --modelo.")
-    parser.add_argument("--sin-ia", action="store_true", help="Usar únicamente el clasificador ligero en CPU + verificador determinista.")
-    parser.add_argument("--json", action="store_true", help="Imprimir resumen JSON por stdout.")
-    parser.add_argument("--agente", choices=["auto", "none", "gemini"], default="auto", help="Auto activa Gemini solo con GEMINI_API_KEY; sin clave conserva el modo local.")
-    parser.add_argument("--gemini-modelo", default=None, help="Modelo Gemini; por defecto GEMINI_MODEL o gemini-3-flash-preview.")
-    parser.add_argument("--agente-max-reclamos", type=int, default=5)
-    parser.add_argument("--agente-max-pasos", type=int, default=4)
-    parser.add_argument("--agente-max-llamadas", type=int, default=12)
-    parser.add_argument("--agente-presupuesto-usd", type=float, default=1.0, help="Límite local por tarifa estimada; no configura facturación.")
-    parser.add_argument("--agente-reclamo", action="append", default=[], help="ID exacto paper_id:numero; repetible, para un piloto fijo.")
-    parser.add_argument("--recuperador", choices=["auto", "none", "bm25", "minilm", "crossencoder", "hybrid", "qasper"], default="auto",
-                        help="Pistas locales sin modificar veredictos. Auto usa QASPER solo con validación aprobada; si no, crossencoder instalado o BM25. None desactiva.")
+    parser.add_argument('--collection', '--coleccion', dest='coleccion', metavar='PATH', type=Path, help="A collection directory or an individual paper folder.")
+    parser.add_argument('--output', '--salida', dest='salida', metavar='PATH', type=Path, default=RAIZ / "output", help="Output directory for dossiers and reports.")
+    parser.add_argument('--model', '--modelo', dest='modelo', metavar='MODEL', default=None, help="Optional local Ollama model (e.g. qwen2.5:1.5b) for sentence selection.")
+    parser.add_argument('--require-ollama', '--ia', dest='ia', action="store_true", help="Require local Ollama to be running with --model.")
+    parser.add_argument('--no-llm', '--sin-ia', dest='sin_ia', action="store_true", help="Use the lightweight CPU classifier and deterministic verifier without an LLM.")
+    parser.add_argument("--json", action="store_true", help="Print the JSON summary to stdout.")
+    parser.add_argument('--agent', '--agente', dest='agente', choices=["auto", "none", "gemini"], default="auto", help="Auto enables Gemini only with GEMINI_API_KEY; otherwise stays local.")
+    parser.add_argument('--gemini-model', '--gemini-modelo', dest='gemini_modelo', metavar='MODEL', default=None, help="Gemini model; defaults to GEMINI_MODEL or gemini-3-flash-preview.")
+    parser.add_argument('--agent-max-claims', '--agente-max-reclamos', dest='agente_max_reclamos', metavar='N', type=int, default=5)
+    parser.add_argument('--agent-max-steps', '--agente-max-pasos', dest='agente_max_pasos', metavar='N', type=int, default=4)
+    parser.add_argument('--agent-max-calls', '--agente-max-llamadas', dest='agente_max_llamadas', metavar='N', type=int, default=12)
+    parser.add_argument('--agent-budget-usd', '--agente-presupuesto-usd', dest='agente_presupuesto_usd', metavar='USD', type=float, default=1.0, help="Local limit based on estimated prices; does not configure provider billing.")
+    parser.add_argument('--agent-claim', '--agente-reclamo', dest='agente_reclamo', metavar='PAPER_ID:NUMBER', action="append", default=[], help="Exact paper_id:number; repeatable for a fixed pilot.")
+    parser.add_argument('--retriever', '--recuperador', dest='recuperador', choices=["auto", "none", "bm25", "minilm", "crossencoder", "hybrid", "qasper"], default="auto",
+                        help="Local leads without changing verdicts. Auto uses QASPER only after approval; otherwise the installed Cross-Encoder or BM25. None disables retrieval.")
     args = parser.parse_args()
 
     if args.coleccion:
         model_opt = None if args.sin_ia else args.modelo
         if args.ia and not model_opt:
-            parser.error("--ia requiere indicar --modelo (ej. --modelo qwen2.5:1.5b).")
+            parser.error("--require-ollama requires --model (e.g. --model qwen2.5:1.5b).")
         agent_config = None
         if args.agente == "gemini" or (args.agente == "auto" and not args.sin_ia and os.environ.get('GEMINI_API_KEY','').strip()):
             if args.sin_ia and args.agente == 'gemini':
-                parser.error("--sin-ia y --agente gemini son opciones incompatibles.")
+                parser.error("--no-llm and --agent gemini are incompatible.")
             if not 1 <= args.agente_max_reclamos <= 1000 or not 1 <= args.agente_max_pasos <= 8:
-                parser.error("Usa entre 1 y 1000 reclamos y entre 1 y 8 pasos por reclamo.")
+                parser.error("Use 1–1,000 claims and 1–8 steps per claim.")
             agent_config=dict(model=args.gemini_modelo,max_claims=args.agente_max_reclamos,
                               max_steps=args.agente_max_pasos,max_calls=args.agente_max_llamadas,
                               max_estimated_usd=args.agente_presupuesto_usd,claim_ids=args.agente_reclamo)
@@ -207,16 +207,16 @@ def main() -> None:
         if args.json:
             print(json.dumps(result["meta"], ensure_ascii=False, indent=2))
         else:
-            print(f"Revisión completada en {result['meta']['total_seconds_including_reports']:.3f} s ({result['meta']['paper_count']} artículos).")
+            print(f"Review completed in {result['meta']['total_seconds_including_reports']:.3f} s ({result['meta']['paper_count']} papers).")
             for pid, t in result['meta']['per_paper'].items():
-                print(f"{pid}: {t['seconds']:.3f} s de fases propias; tokens {t['tokens']}; API estimada USD {t['estimated_standard_cost_usd']:.6f}.")
-            print(f"Resumen: {paths['collection_md'].resolve()}")
-            print(f"Visor HTML: {paths['html'].resolve()}")
+                print(f"{pid}: {t['seconds']:.3f} s of per-paper phases; tokens {t['tokens']}; Estimated API cost USD {t['estimated_standard_cost_usd']:.6f}.")
+            print(f"Summary: {paths['collection_md'].resolve()}")
+            print(f"HTML viewer: {paths['html'].resolve()}")
         return
 
     default_html = args.salida / "index.html"
     if default_html.is_file():
-        print(f"Visor existente: {default_html.resolve()}")
+        print(f"Existing viewer: {default_html.resolve()}")
         webbrowser.open(default_html.as_uri())
     else:
         parser.print_help()
@@ -226,4 +226,4 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        sys.exit(f"Error en Deslinde Final: {exc}")
+        sys.exit(f"Deslinde error Final: {exc}")

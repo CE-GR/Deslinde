@@ -1,72 +1,82 @@
 # Deslinde
 
-Deslinde revisa afirmaciones científicas a partir del artículo, sus datos y sus suplementos. Para cada afirmación registra el cálculo, la evidencia y un veredicto.
+Deslinde reviews scientific claims against a paper, its data, and its supplementary materials. Each finding records its evidence, calculation, scope, and verdict: **Verified**, **Contradicted**, or **Cannot be assessed**.
 
-## Ejecutar un artículo o una colección
+[Explore the website](https://deslinde-science.pages.dev/) · [Models and sources](docs/MODELS_AND_SOURCES.md) · [Optional Gemini agent](docs/GEMINI.md)
 
-El entorno probado usa Linux, Python 3.14, Poppler (`pdftotext` y `pdftoppm`) y Tesseract. El paquete incluye los datos de OCR en inglés para documentos escaneados.
+## Review a paper or a collection
+
+The tested environment uses Linux, Python 3.14, Poppler (`pdftotext` and `pdftoppm`), and Tesseract. English OCR data for scanned documents is included.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt -r requirements-recuperador.txt
-.venv/bin/python ejecutar_jurado.py --entrada "/ruta/al/articulo_o_coleccion" --salida "/ruta/a/una_salida_nueva" --pistas crossencoder --agente none
+.venv/bin/python review.py --input "/path/to/paper_or_collection" --output "/path/to/new_output" --retriever crossencoder --agent none
 ```
 
-Cada carpeta de artículo contiene `paper.pdf` y puede incluir `README.md`, `data/` y `supplements/`. También se puede pasar una colección de carpetas. La salida incluye index.html, los dosieres, collection_report.json y el recibo de ejecución. El comando usa el clasificador NumPy y el recuperador ONNX incluidos, ejecuta en CPU y consume 0 USD de API.
+Each paper folder contains `paper.pdf` and may include `README.md`, `data/`, and `supplements/`. You can also pass a collection of paper folders. Outputs include `index.html`, per-paper dossiers, `collection_report.json`, and a run receipt. The command runs the included NumPy classifier and ONNX retriever on CPU, with USD 0 in API charges. Local electricity and hardware costs are not priced.
 
-## Estructura del proyecto
+The public interface and documentation are in English. Existing module names, model filenames, Spanish CLI aliases, and legacy JSON verdict fields remain compatible with earlier runs. The `rubric_verdict` field contains the official English verdict. Original paper quotations, source filenames, and evidence locators are preserved verbatim.
 
-| Ruta | Contenido |
+## Project structure
+
+| Path | Contents |
 |---|---|
-| `ejecutar_jurado.py` | Comando de revisión para un artículo o una colección. |
-| `motor/` | Ingesta, revisión por artículo, diagnósticos y síntesis de la colección. |
-| `motor/verificacion/` | Cálculos estadísticos y reglas para relacionar las cifras con la afirmación completa. |
-| `motor/ia/` | Clasificador, recuperación de pasajes y agentes. |
-| `modelos/` | Pesos del clasificador, recuperadores ONNX y OCR inglés, con sus manifiestos. |
-| `plantillas/` | Visor HTML que acompaña los resultados. |
-| `herramientas/` | Evaluación de revisiones y arranque opcional de Qwen. |
-| `tests/` | Pruebas de verificación, artículos, modelos e integración. |
-| `docs/`, `licenses/` | Documentación técnica, procedencia y licencias de terceros. |
+| `review.py` | English entry point for a paper or collection. |
+| `ejecutar_jurado.py` | Compatible judging entry point; accepts English and original flags. |
+| `motor/` | Ingestion, per-paper review, diagnostics, and collection synthesis. |
+| `motor/verificacion/` | Statistical calculations and rules linking results to complete claims. |
+| `motor/ia/` | Classifier, passage retrieval, and optional agents. |
+| `modelos/` | Classifier weights, ONNX retrievers, English OCR data, and provenance manifests. |
+| `plantillas/` | HTML report viewer. |
+| `herramientas/` | Review evaluation and optional Qwen startup utilities. |
+| `tests/` | Verification, paper, model, and integration tests. |
+| `docs/`, `licenses/` | Technical documentation, provenance, and third-party licenses. |
+| `website/` | React/Vite source for the public presentation website. |
 
-Para usar el agente opcional de Google, consulta la [guía de Gemini](docs/GEMINI.md). El clasificador y el Cross-Encoder se ejecutan localmente con el comando anterior.
+See the [Gemini guide](docs/GEMINI.md) to use Google's optional agent. The default documented command runs the classifier and Cross-Encoder locally.
 
-## Contrato de verificación
+## Verification contract
 
-Verified requiere un componente aprobado con la operación ejecutada, el cálculo y la ubicación de los insumos. Un cotejo con resultados publicados puede respaldar un componente. Si queda una inferencia o cláusula sin reproducir, el reclamo queda pendiente. El dossier conserva los cálculos realizados con conteos agregados y declara su alcance.
+A **Verified** claim requires an approved component with an executed operation, an auditable calculation, and the location of its inputs. Agreement with a published summary table may support a component. If an inference or clause remains unreproduced, the whole claim remains **Cannot be assessed**. The dossier preserves calculations from aggregate counts and states their limited scope.
 
-## Reproducir las pruebas
+The animated website example is illustrative. The Python engine produces actual paper reviews; the website does not run the scientific models in the browser.
 
-Desde la raíz del repositorio, usa el mismo entorno de Python.
+## Run the tests
+
+From the repository root, use the same Python environment:
 
 ```bash
 .venv/bin/python -m pip install -r requirements-test.txt
 .venv/bin/python -m unittest discover -s tests -t . -v
 ```
 
-Las pruebas se distribuyen por lo que comprueban.
-
-| Carpeta | Contenido |
+| Directory | Coverage |
 |---|---|
-| `tests/verificacion/` | Cálculos, validación de evidencia y reglas para emitir un veredicto. |
-| `tests/articulos/` | Resultados sobre los archivos originales de artículos concretos. |
-| `tests/modelos/` | Clasificador, recuperación, lectores y agentes. |
-| `tests/integracion/` | Recorrido del jurado, expedientes, diagnósticos y entrega. |
+| `tests/verificacion/` | Calculations, evidence validation, and verdict rules. |
+| `tests/articulos/` | Results using the original files of specific papers. |
+| `tests/modelos/` | Classifier, retrieval, readers, and agents. |
+| `tests/integracion/` | Judging workflow, dossiers, diagnostics, and packaging. |
 
-Para ejecutar solo un grupo, cambia `-s tests` por `-s tests/modelos`, por ejemplo. Para revisar únicamente el contrato sintético de `Verified`, usa `.venv/bin/python -m unittest tests.verificacion.test_contrato_verified.VerificationContractTests -v`.
+To run one group, replace `-s tests` with, for example, `-s tests/modelos`. To check the synthetic Verified contract alone:
 
-La suite busca los artículos en `../Data/`. Si tienes las colecciones completas en otra ruta, define `DESLINDE_TEST_DATA` con la carpeta que contiene `AI_Robotix_Hackathon_Papers/`, `prueba_externa_20261209/` y `reserva_fisher_20261209/`. Al ejecutar un clon independiente, unittest indica las pruebas omitidas por falta de artículos, modelos opcionales o lanzadores locales. Si configuras explícitamente la ruta de datos, la falta de una colección requerida se informa como error.
+```bash
+.venv/bin/python -m unittest tests.verificacion.test_contrato_verified.VerificationContractTests -v
+```
 
-El manifiesto SHA256SUMS permite comprobar los archivos con `sha256sum -c SHA256SUMS`. Los créditos de modelos y datos están en [Modelos y fuentes](docs/MODELOS_Y_FUENTES.md).
+Tests look for papers under `../Data/`. If your complete collections are elsewhere, set `DESLINDE_TEST_DATA` to the directory containing `AI_Robotix_Hackathon_Papers/`, `prueba_externa_20261209/`, and `reserva_fisher_20261209/`. In a standalone clone, unittest reports tests skipped because papers, optional models, or local launchers are unavailable. When you explicitly configure the data directory, a missing required collection is reported as an error.
 
-## Resultados de desarrollo
+Run `sha256sum -c SHA256SUMS` to check the tracked file manifest. Model and dataset credits are listed in [Models and sources](docs/MODELS_AND_SOURCES.md).
 
-| Colección | Artículos | Afirmaciones | Verified | Contradicted | Cannot be assessed |
+## Development results
+
+| Collection | Papers | Claims | Verified | Contradicted | Cannot be assessed |
 |---|---:|---:|---:|---:|---:|
-| Inicial del hackathon | 5 | 73 | 18 | 1 | 54 |
-| Vino, eficiencia energética y ondas gravitacionales | 3 | 44 | 15 | 1 | 28 |
-| Fisher (Iris), con OCR inglés | 1 | 11 | 8 | 1 | 2 |
+| Hackathon starter collection | 5 | 73 | 18 | 1 | 54 |
+| Wine, energy efficiency, and gravitational waves | 3 | 44 | 15 | 1 | 28 |
+| Fisher (Iris), with English OCR | 1 | 11 | 8 | 1 | 2 |
 | **Total** | **9** | **128** | **41** | **3** | **84** |
 
-Las 324 pruebas técnicas pasaron en el espacio de desarrollo con sus archivos de prueba disponibles. Los cinco artículos iniciales se ejecutaron dos veces y coincidieron los 73 veredictos, sus componentes y sus citas. Las cifras miden cobertura de verificación. La precisión científica requiere adjudicación independiente.
+All 324 technical tests in v16.2 passed in the development workspace with its test files available. Two runs of the five starter papers produced identical verdicts, components, and citations for all 73 claims. These figures measure verification coverage. Scientific accuracy requires independent adjudication.
 
-El ZIP de código de GitHub incluye el motor v16, el clasificador NumPy, los recuperadores ONNX y el OCR inglés. Los artículos y los datos de evaluación se suministran por separado. El comando documentado usa CPU y su coste de API es 0 USD.
+The source package includes the v16 engine, NumPy classifier, ONNX retrievers, and English OCR data. Papers and evaluation datasets are supplied separately. Optional large Qwen weights are not bundled. See [English release validation](docs/ENGLISH_RELEASE.md) for checks performed on this update.

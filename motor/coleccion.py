@@ -4,6 +4,7 @@ Cruza huellas SHA-256 de archivos, intersección de identificadores de muestras/
 huellas numéricas y cohortes reconocidas. No infiere relaciones biológicas por coincidencias
 de genes; valida las citas generadas contra EvidenceRegistry."""
 from __future__ import annotations
+from motor.english import english_presentation
 
 import hashlib
 import itertools
@@ -50,7 +51,7 @@ def numeric_table_fingerprints(bundle: PaperBundle) -> dict[str, str]:
 
 
 def row_level_fingerprints(bundle: PaperBundle) -> list[tuple[str, set[str]]]:
-    """Hashes por fila de vectores continuos fraccionarios (>=4 columnas decimales, >=5 filas) para detectar subconjuntos reciclados sin ID."""
+    """Hashes por fila de vectores continuos fraccionarios (>=4 columns decimales, >=5 filas) para detectar subconjuntos reciclados sin ID."""
     out: list[tuple[str, set[str]]] = []
     for tb in bundle.tables:
         if tb.source_kind == "pdf_table" or len(tb.df) < 5 or len(tb.df) > 15000:
@@ -238,7 +239,7 @@ def synthesize_collection(
             "Las comprobaciones aplicadas no detectaron contradicciones directas entre artículos. No se ha establecido concordancia de todos sus resultados ni la causa de posibles diferencias."
         )
 
-    # Evidencia adicional necesaria derivada directamente de los huecos detectados en los dosieres
+    # Additional evidence needed derivada directamente de los huecos detectados en los dosieres
     no_code_papers = [r.paper_id for r in reviews if any("no_code" in ch.tags for ch in r.data_checks)]
     if no_code_papers:
         further_evidence.append(
@@ -292,7 +293,7 @@ def rubric_verdict(value: str) -> str:
 
 
 def review_payload(review: PaperReview) -> dict[str, Any]:
-    payload = asdict(review)
+    payload = asdict(english_presentation(review))
     payload['verdict_schema'] = {'official_field':'rubric_verdict','legacy_field':'verdict','mapping':RUBRIC_VERDICTS}
     for claim in payload["claims"]:
         claim["rubric_verdict"] = rubric_verdict(claim["verdict"])
@@ -302,66 +303,67 @@ def review_payload(review: PaperReview) -> dict[str, Any]:
 
 
 def format_dossier_markdown(review: PaperReview, file_hashes: dict[str, str] | None = None) -> str:
+    review = english_presentation(review)
     word_count = len(review.summary_150w.split())
     lines = [
-        f"# Dosier de Revisión: `{review.paper_id}`",
-        f"**Título:** {review.title}" + (f"  \n**DOI:** {review.doi}" if review.doi else ""),
+        f"# Review dossier: `{review.paper_id}`",
+        f"**Title:** {review.title}" + (f"  \n**DOI:** {review.doi}" if review.doi else ""),
         "",
-        f"## 1. Summary / Resumen ({word_count} palabras)",
+        f"## 1. Summary ({word_count} words)",
         review.summary_150w,
         "",
-        "## 2. Main claims / Afirmaciones principales",
+        "## 2. Main claims",
     ]
     for cl in review.claims:
         lines.append(f"{cl.number}. {cl.claim_text} {cl.source_citation}")
 
-    lines.extend(["", "## 3. Evidence check / Verificación de evidencia"])
+    lines.extend(["", "## 3. Evidence check"])
     for cl in review.claims:
         cites_str = " ".join(cl.evidence_citations)
-        lines.append(f"- **Afirmación {cl.number} — Veredicto: `{rubric_verdict(cl.verdict)}`**  ")
+        lines.append(f"- **Claim {cl.number} — Verdict: `{rubric_verdict(cl.verdict)}`**  ")
         lines.append(f"  {cl.rationale}  ")
         if cl.diagnosis:
             d=cl.diagnosis
-            lines.append(f"  **Avance:** {d['progress_label']}. **Bloqueo principal:** {d['primary_blocker_label']}. El orden es de presentación; puede haber varios bloqueos.")
+            lines.append(f"  **Progress:** {d['progress_label']}. **Primary blocker:** {d['primary_blocker_label']}. The order is for presentation; multiple blockers may apply.")
             for reason in d['blockers']:
                 lines.append(f"  - `{reason['code']}`: {reason['detail']} {' '.join(reason['citations'])}")
             for candidate in d['schema_candidates']:
-                lines.append(f"  - Navegación por encabezados, no evidencia: `{candidate['catalogue_id']}`, columnas {candidate['matching_columns']}. {candidate['citation']}")
+                lines.append(f"  - Header navigation, not evidence: `{candidate['catalogue_id']}`, columns {candidate['matching_columns']}. {candidate['citation']}")
             steps=cl.execution_trace.get('operators',[])
             if steps:
-                lines.append('  Operadores registrados: '+', '.join(f"{s['operator']}={s['status']}" for s in steps)+'.')
-            lines.append(f"  Registro completo: `{review.paper_id}_dossier.json`, afirmación {cl.number}, campos `diagnosis` y `execution_trace`.")
+                lines.append('  Recorded operators: '+', '.join(f"{s['operator']}={s['status']}" for s in steps)+'.')
+            lines.append(f"  Complete record: `{review.paper_id}_dossier.json`, claim {cl.number}, fields `diagnosis` and `execution_trace`.")
         for part in cl.components:
             lines.append(f"  - **{part.measurement}** · {rubric_verdict(part.verdict)}. {part.calculation} {' '.join(part.citations)}")
-        lines.append(f"  *Fuentes:* {cites_str}")
+        lines.append(f"  *Sources:* {cites_str}")
         if cl.agent_audit:
             agent = cl.agent_audit
-            lines.append(f"  **Exploración agéntica ({agent['model']}):** {agent['status']}; {agent['steps']} pasos. El diagnóstico del modelo requiere revisión.")
+            lines.append(f"  **Agent exploration ({agent['model']}):** {agent['status']}; {agent['steps']} steps. The model diagnosis requires review.")
             if agent.get("final"):
-                lines.append(f"  Propuesta del modelo: {agent['final'].get('diagnosis', '')}")
-            lines.append(f"  Registro: `../{agent['trace_file']}`.")
+                lines.append(f"  Model proposal: {agent['final'].get('diagnosis', '')}")
+            lines.append(f"  Record: `../{agent['trace_file']}`.")
         for analysis in cl.statistical_reanalyses:
-            lines.append(f"  **{analysis['title']} — reanálisis condicionado; no cambia el veredicto.**")
+            lines.append(f"  **{analysis['title']} — conditional reanalysis; does not change the verdict.**")
             if analysis['status'] == 'unavailable':
                 lines.append(f"  {analysis['reason']}")
                 continue
             lines.append(f"  {analysis['null_hypothesis']} {analysis['statistic']}")
             for result in analysis['pathways']:
                 values = [x['pathways'][result['pathway']]['p_holm'] for x in analysis['leave_one_out']]
-                sensitivity = f" Sensibilidad al omitir cada tumor: P Holm {min(values):.6g}–{max(values):.6g}." if values else ''
-                lines.append(f"  - {result['pathway']}: T={result['exactly_one']}/{result['n']}; P exacto={result['p_value']:.8g}; P Holm={result['p_holm']:.8g}.{sensitivity}")
-            lines.append(f"  Contraste global: P={analysis['global_test']['p_value']:.8g}. Un resultado global no demuestra significación en cada vía.")
+                sensitivity = f" Sensitivity when leaving out each tumor: P Holm {min(values):.6g}–{max(values):.6g}." if values else ''
+                lines.append(f"  - {result['pathway']}: T={result['exactly_one']}/{result['n']}; Exact P={result['p_value']:.8g}; P Holm={result['p_holm']:.8g}.{sensitivity}")
+            lines.append(f"  Global test: P={analysis['global_test']['p_value']:.8g}. A global result does not establish significance in every pathway.")
             lines.append(f"  {analysis['multiplicity']} {analysis['limitations']} {' '.join(analysis['citations'])}")
         if cl.evidence_leads:
-            lines.append("  *Pistas de búsqueda sin verificar; no respaldan el veredicto:* ")
+            lines.append("  *Unverified search leads; they do not support the verdict:* ")
             for lead in cl.evidence_leads:
                 lines.append(f"  - {lead.source_kind}: {lead.excerpt} {lead.citation}")
 
-    lines.extend(["", "## 4. Data and code check / Revisión de datos y código"])
+    lines.extend(["", "## 4. Data and code check"])
     for heading, cat, empty_msg in [
-        ("### Qué se verificó", "verified", "Ningún cálculo primario pudo verificarse directamente con los archivos suministrados."),
-        ("\n### Qué falló o presentó discrepancias", "failed", "No se detectaron fallos de ejecución ni contradicciones aritméticas directas en los archivos verificados."),
-        ("\n### Qué no se pudo ejecutar", "not_run", "Todas las comprobaciones aplicables a los datos suministrados fueron ejecutadas."),
+        ("### What was checked", "verified", "No primary calculation could be verified directly from the supplied files."),
+        ("\n### Failures or discrepancies", "failed", "No execution failures or direct arithmetic contradictions were detected in the checked files."),
+        ("\n### What could not be run", "not_run", "All applicable checks on the supplied data were executed."),
     ]:
         lines.append(heading)
         subset = [c for c in review.data_checks if c.category == cat]
@@ -371,74 +373,76 @@ def format_dossier_markdown(review: PaperReview, file_hashes: dict[str, str] | N
         else:
             lines.append(f"- {empty_msg}")
 
-    lines.extend(["", "## 5. Reporting gaps / Brechas de reporte"])
-    lines.append("### 5.1 Problemas documentados (errores verificados, correcciones o discrepancias metodológicas)")
+    lines.extend(["", "## 5. Reporting gaps"])
+    lines.append("### 5.1 Documented problems (checked errors, corrections, or methodological discrepancies)")
     if review.documented_problems:
         for prob, cites in review.documented_problems:
             lines.append(f"- {prob} {' '.join(cites)}")
     else:
-        lines.append("- No se identificaron errores documentados en los materiales disponibles.")
+        lines.append("- No documented errors were identified in the available materials.")
 
-    lines.append("\n### 5.2 Información faltante (datos, código o suplementos no disponibles)")
+    lines.append("\n### 5.2 Missing information (unavailable data, code, or supplements)")
     if review.missing_information:
         for miss, cites in review.missing_information:
             lines.append(f"- {miss.strip()} {' '.join(cites)}")
     else:
-        lines.append("- No se registraron omisiones adicionales de acceso a datos en la documentación local.")
+        lines.append("- No additional data-access gaps were recorded in the local documentation.")
 
     editorial = review.metrics_snapshot.get('editorial_integrity', [])
     if editorial:
-        lines.append('\n### 5.3 Integridad editorial de correcciones incluidas (no reproduce los hallazgos)')
+        lines.append('\n### 5.3 Editorial integrity of included corrections (does not reproduce findings)')
         for record in editorial:
             lines.append(f"- **{record['status']}**: {record['detail']} {' '.join(record['citations'])}")
     resources = review.metrics_snapshot.get('cited_resources', [])
-    lines.append('\n### Recursos citados por el artículo; pendientes de resolución, no evidencia recuperada')
+    lines.append('\n### Resources cited by the paper; unresolved pointers, not retrieved evidence')
     if not resources:
-        lines.append('- No se extrajeron identificadores explícitos con los patrones implementados. No prueba que el artículo carezca de recursos citados.')
+        lines.append('- No explicit identifiers were extracted with the implemented patterns. This does not establish that the paper has no cited resources.')
     for resource in resources:
         cites = list(dict.fromkeys(loc['citation'] for loc in resource['locations']))
         lines.append(f"- `{resource['literal_pointer']}` ({resource['kind']}; {resource['status']}). {' '.join(cites)}")
 
-    lines.extend(["", "## 6. Questions for the authors / Preguntas para los autores"])
+    lines.extend(["", "## 6. Questions for the authors"])
     for idx, q in enumerate(review.author_questions, 1):
         lines.append(f"{idx}. {q}")
 
     lines.extend([
         "",
-        "## 7. Recommendation / Recomendación",
-        f"**Decisión:** `{review.recommendation}` | **Confianza:** `{review.confidence}`  ",
+        "## 7. Recommendation",
+        f"**Decision:** `{review.recommendation}` | **Confidence:** `{review.confidence}`  ",
         review.recommendation_rationale,
     ])
     telemetry = review.metrics_snapshot.get('run_telemetry')
     if telemetry:
-        lines.extend(['', '## Tiempo y costo de esta ejecución',
-            f"Fases propias: {telemetry['seconds']:.3f} s (ingesta, revisión, búsqueda local y agente; excluye preparación compartida y escritura de informes).",
-            f"Tokens API: {telemetry['tokens']}; tokens agente local: {telemetry.get('local_agent_tokens', {})}. API estimada a tarifa estándar: USD {telemetry['estimated_standard_cost_usd']:.6f}; facturación real: {'desconocida' if telemetry['actual_billed_usd'] is None else 'USD 0.00'}. Uso incompleto: {telemetry['usage_incomplete']}.",
-            'Tiempo total de la colección, incluida escritura de informes: `../telemetria.json`.'])
+        lines.extend(['', '## Run time and cost',
+            f"Per-paper phases: {telemetry['seconds']:.3f} s (ingestion, review, local retrieval, and agent; excludes shared setup and report writing).",
+            f"API tokens: {telemetry['tokens']}; local agent tokens: {telemetry.get('local_agent_tokens', {})}. Estimated API cost at standard prices: USD {telemetry['estimated_standard_cost_usd']:.6f}; actual billing: {'unknown' if telemetry['actual_billed_usd'] is None else 'USD 0.00'}. Incomplete usage: {telemetry['usage_incomplete']}.",
+            'Total collection time, including report writing: `../telemetria.json`.'])
     if file_hashes:
-        lines.extend(["", "## Inventario de Archivos Locales (SHA-256)"])
+        lines.extend(["", "## Local file inventory (SHA-256)"])
         for rel, digest in sorted(file_hashes.items()):
             lines.append(f"- `{rel}` · `{digest}`")
     screening = review.metrics_snapshot.get("claim_selection", {})
     if screening.get("screening_trace"):
-        lines.extend(["", "## Trazabilidad de selección", screening["screening_note"],
-                      f"Registro de decisiones: `../screening/{review.paper_id}.json`. También disponible en el visor HTML."])
+        lines.extend(["", "## Selection traceability", screening["screening_note"],
+                      f"Decision record: `../screening/{review.paper_id}.json`. Also available in the HTML viewer."])
     lines.append("")
     return "\n".join(lines)
 
 
 def format_collection_summary_markdown(reviews: list[PaperReview], synthesis: dict[str, Any]) -> str:
+    reviews = [english_presentation(r) for r in reviews]
+    synthesis = english_presentation(synthesis)
     meta = synthesis["collection_meta"]
-    cost = (f"estimado ${meta.get('api_cost_estimate_usd', 0):.6f} USD; facturación real desconocida" if meta.get("agent_review") and meta["agent_review"].get("requests_attempted") and meta["agent_review"].get("provider") != "local llama.cpp" else "$0.00 USD")
+    cost = (f"estimated ${meta.get('api_cost_estimate_usd', 0):.6f} USD; actual billing unknown" if meta.get("agent_review") and meta["agent_review"].get("requests_attempted") and meta["agent_review"].get("provider") != "local llama.cpp" else "$0.00 USD")
     lines = [
-        f"# Collection summary / Resumen de Revisión: `{meta.get('collection_name', 'Colección')}`",
+        f"# Collection summary: `{meta.get('collection_name', 'Collection')}`",
         "",
-        f"- **Artículos revisados:** {len(reviews)} / {meta.get('paper_count', len(reviews))} (0 dosieres faltantes)",
-        f"- **Modo:** {meta.get('mode', 'cpu-classifier + deterministic verification')}",
-        f"- **Tiempo transcurrido:** {meta.get('elapsed_seconds', 0):.2f} s | **Coste de API externa:** {cost} | **Búsqueda web:** Deshabilitada",
+        f"- **Papers reviewed:** {len(reviews)} / {meta.get('paper_count', len(reviews))} (0 missing dossiers)",
+        f"- **Mode:** {meta.get('mode', 'cpu-classifier + deterministic verification')}",
+        f"- **Elapsed time:** {meta.get('elapsed_seconds', 0):.2f} s | **External API cost:** {cost} | **Web search:** Disabled",
         "",
-        "## 1. Panorama de Dosieres",
-        "| Paper ID | Afirmaciones | Verified | Contradicted | Cannot be assessed | Recomendación |",
+        "## 1. Dossier overview",
+        "| Paper ID | Claims | Verified | Contradicted | Cannot be assessed | Recommendation |",
         "| :--- | :---: | :---: | :---: | :---: | :--- |",
     ]
     for r in reviews:
@@ -450,32 +454,32 @@ def format_collection_summary_markdown(reviews: list[PaperReview], synthesis: di
 
     axes=synthesis.get('diagnostic_axes',{})
     if axes:
-        lines.extend(['', '### Avance comprobado × bloqueo principal restante',
-            '| Avance | Bloqueo principal | Reclamos |','| --- | --- | ---: |'])
+        lines.extend(['', '### Checked progress × remaining primary blocker',
+            '| Progress | Primary blocker | Claims |','| --- | --- | ---: |'])
         for progress, blockers in axes['primary_cross_table'].items():
             for blocker, count in blockers.items():
                 lines.append(f"| {axes['progress_labels'][progress]} | {axes['blocker_labels'][blocker]} | {count} |")
-        lines.extend(['', axes['note'], 'Las causas se derivan de registros de esta ejecución. Una ausencia en el manifiesto o una correspondencia fallida no demuestra que los autores no publicaran el recurso.'])
+        lines.extend(['', axes['note'], 'Causes are derived from the current execution records. Absence from the manifest or failed matching does not establish that the authors did not publish the resource.'])
 
-    lines.extend(["", "## 2. Hallazgos en conflicto entre artículos"])
+    lines.extend(["", "## 2. Conflicting findings across papers"])
     for item in synthesis["conflicting_findings"]:
         lines.append(f"- {item}")
 
-    lines.extend(["", "## 3. Estudios que comparten datos, cohortes o biomarcadores"])
+    lines.extend(["", "## 3. Studies sharing data, cohorts, or biomarkers"])
     for item in synthesis["shared_data"]:
         lines.append(f"- {item}")
 
-    lines.extend(["", "## 4. Evidencia adicional necesaria"])
+    lines.extend(["", "## 4. Additional evidence needed"])
     for item in synthesis["further_evidence"]:
         lines.append(f"- {item}")
 
-    lines.extend(['', '## Speed / Cost por artículo',
-                  '| Paper ID | Segundos de fases propias | Tokens entrada / salida / razonamiento | API estimada USD |',
+    lines.extend(['', '## Speed / Cost per paper',
+                  '| Paper ID | Per-paper phase seconds | Input / output / reasoning tokens | Estimated API USD |',
                   '| --- | ---: | --- | ---: |'])
     for pid, telemetry in meta.get('per_paper', {}).items():
         tokens = telemetry['tokens']
         lines.append(f"| {pid} | {telemetry['seconds']:.3f} | {tokens['prompt']} / {tokens['output']} / {tokens['thinking']} | {telemetry['estimated_standard_cost_usd']:.6f} |")
-    lines.extend(['', 'Los tiempos por artículo excluyen preparación compartida y escritura de informes. El tiempo completo está en [telemetria.json](telemetria.json), y el del comando del jurado en recibo_jurado.json cuando se usa ese comando. Costos de API estimados; la facturación de Google es desconocida.'])
+    lines.extend(['', 'Per-paper times exclude shared setup and report writing. Full time is in [telemetria.json](telemetria.json); judging-command time is in recibo_jurado.json when that command is used. API costs are estimates; actual Google billing is unknown.'])
 
     lines.append("")
     return "\n".join(lines)
@@ -494,6 +498,7 @@ def write_all_outputs(
     out_dir: Path,
     html_template: Path,
 ) -> dict[str, Path]:
+    synthesis = english_presentation(synthesis)
     out_dir.mkdir(parents=True, exist_ok=True)
     dossiers_dir = out_dir / "dossiers"
     dossiers_dir.mkdir(parents=True, exist_ok=True)
@@ -503,7 +508,7 @@ def write_all_outputs(
 
     for r in reviews:
         (screening_dir / f"{r.paper_id}.json").write_text(
-            json.dumps(r.metrics_snapshot.get("claim_selection", {}), ensure_ascii=False, indent=2, default=_json_default),
+            json.dumps(english_presentation(r.metrics_snapshot.get("claim_selection", {})), ensure_ascii=False, indent=2, default=_json_default),
             encoding="utf-8",
         )
         (dossiers_dir / f"{r.paper_id}_dossier.md").write_text(
