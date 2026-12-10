@@ -22,6 +22,8 @@ _PROTECTED = {
     'claim_text', 'measurable_core', 'comparative_clause', 'text', 'excerpt', 'context', 'quote', 'snippet',
     'source_citation', 'source_citations', 'evidence_citations', 'citations', 'citation',
     'paper_id', 'title', 'doi', 'url', 'file', 'files', 'file_hashes', 'rel_path',
+    'collection_root', 'collection_name', 'input', 'output', 'input_dir', 'output_dir',
+    'variables', 'field_names', 'row_labels', 'column_labels', 'registry', 'registries',
     'source', 'source_file', 'source_path', 'path', 'trace_file', 'filename',
     'literal_pointer', 'literal_trigger', 'requested_literal', 'locator',
     'column', 'columns', 'matching_columns', 'column_names', 'group', 'groups',
@@ -56,7 +58,7 @@ def english_text(value: str) -> str:
 
 def english_presentation(value, field_name=''):
     """Return a detached English view, leaving legacy/source fields unchanged."""
-    if field_name in _PROTECTED:
+    if field_name in _PROTECTED or field_name.endswith(('_path', '_paths', '_file', '_files', '_dir', '_dirs', '_id', '_ids', '_sha256', '_hash')):
         return value
     if isinstance(value, str):
         text = (value.replace(' reporta los siguientes hallazgos principales:', ' reports the following main findings:', 1)
